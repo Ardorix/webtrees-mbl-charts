@@ -29,6 +29,7 @@
   const LAYOUTS = ['family', 'pedigree-right', 'pedigree-left', 'pedigree-up', 'pedigree-down'];
 
   const rowY = (r) => r * ROW;
+  const GAP_ITEMS = ['birthDate', 'birthPlace', 'deathDate', 'deathPlace', 'parents', 'sources'];
 
   // ---------------------------------------------------------------- helpers
   const el = (tag, cls, attrs) => {
@@ -182,6 +183,7 @@
         compact: true,
         labels: true,
         gaps: false,
+        gapOff: [],             // research-gap items not counted (Sources, say)
         view: config.view || 'tree',
         events: true,
         layout: config.layout || 'family',
@@ -198,6 +200,8 @@
       // Spouses is on ('all') or off ('none'); older saved choices ('one', allSpouses) mean on.
       if (this.settings.spouses !== 'none') this.settings.spouses = 'all';
       delete this.settings.allSpouses;
+      if (!Array.isArray(this.settings.gapOff)) this.settings.gapOff = [];
+      this.settings.gapOff = this.settings.gapOff.filter((g) => GAP_ITEMS.includes(g));
 
       this.build();
       this.bindPanZoom();
@@ -500,7 +504,7 @@
           `<label><span>${esc(t.descendants || 'Descendants')}</span><select data-k="down">${range(0, 5, s.down)}</select></label>` +
           `<label class="ftv-check"><input type="checkbox" data-k="siblings"${s.siblings ? ' checked' : ''}><span>${esc(t.siblings || 'Siblings')}</span></label>` +
           `<label class="ftv-check"><input type="checkbox" data-k="events"${s.events ? ' checked' : ''}><span>${esc(t.worldEvents || 'World events')}</span></label>` +
-          `<label class="ftv-check"><input type="checkbox" data-k="gaps"${s.gaps ? ' checked' : ''}><span>${esc(t.gapsView || 'Research gaps')}</span></label>` +
+          `<label class="ftv-check"><input type="checkbox" data-k="gaps"${s.gaps ? ' checked' : ''}><span>${esc(t.gapsView || 'Research gaps')}</span></label>` + this.gapChooser() +
           `<label class="ftv-check"><input type="checkbox" data-k="dark"${s.dark ? ' checked' : ''}><span>${esc(t.dark || 'Dark mode')}</span></label>`;
         this.bindSettings();
         return;
@@ -522,7 +526,7 @@
           `<div class="ftv-setrow"><span>${esc(t.spouses || 'Spouses')}</span><div class="ftv-toolmenu-seg ftv-set-sp" role="group" aria-label="${esc(t.spouses || 'Spouses')}">` +
             [['none', t.spNone || 'Hidden'], ['all', t.spShown || 'Shown']].map(([v, l]) => `<button type="button" data-sp="${v}" aria-pressed="${s.spouses === v}"${s.spouses === v ? ' class="on"' : ''}>${esc(l)}</button>`).join('') +
           `</div></div>`) +
-        `<label class="ftv-check"><input type="checkbox" data-k="gaps"${s.gaps ? ' checked' : ''}><span>${esc(t.gapsView || 'Research gaps')}</span></label>` +
+        `<label class="ftv-check"><input type="checkbox" data-k="gaps"${s.gaps ? ' checked' : ''}><span>${esc(t.gapsView || 'Research gaps')}</span></label>` + this.gapChooser() +
         `<label class="ftv-check"><input type="checkbox" data-k="compact"${s.compact ? ' checked' : ''}><span>${esc(t.compact || 'Compact cards')}</span></label>` +
         (this.cfg.embed ? '' : `<label class="ftv-check"><input type="checkbox" data-k="genRail"${s.genRail ? ' checked' : ''}><span>${esc(t.genRail || 'Generation labels')}</span></label>`) +
         `<label class="ftv-check"><input type="checkbox" data-k="dark"${s.dark ? ' checked' : ''}><span>${esc(t.dark || 'Dark mode')}</span></label>`;
@@ -531,13 +535,14 @@
 
     bindSettings() {
       this.settingsBox.querySelectorAll('[data-sp]').forEach((b) => b.addEventListener('click', () => this.setSpouses(b.dataset.sp)));
+      this.settingsBox.querySelectorAll('[data-gap]').forEach((b) => b.addEventListener('click', () => this.setGapItems(b.dataset.gap)));
       this.settingsBox.querySelectorAll('[data-k]').forEach((input) => {
         input.addEventListener('change', () => {
           const k = input.dataset.k;
           this.settings[k] = input.type === 'checkbox' ? input.checked : input.dataset.type === 'text' ? input.value : parseInt(input.value, 10);
           this.saveSettings();
           if (k === 'dark') { this.applyTheme(); return; }
-          if (k === 'gaps') { this.applyGaps(); return; }
+          if (k === 'gaps') { this.renderSettings(); this.applyGaps(); return; }
           if (k === 'genRail') { this.drawGenerations(); this.placeRail(); return; }
           if (k === 'events') { if (this.isTimeline()) this.renderTimeline(true); return; }
           if (k === 'spouses') {
@@ -1496,7 +1501,7 @@
     signature(n) {
       if (n.type === 'ghost') return 'g' + n.sex + (n.wide ? 'w' : '') + (this.settings.compact === false ? 'D' : '');
       const p = this.people[n.id];
-      return [p.name, p.lifespan, p.photo, p.extra ? p.extra.text : '', n.id === this.focus ? 1 : 0, n.fams, n.spMode || '', this.settings.spouses, n.anc ? 'a' : '', this.settings.gaps ? 'G' + (p.gaps || []).join(',') : '', this.selFam.get(n.id) || '', this.selParents.get(n.id) || '', n.wide ? 'w' : '', this.settings.compact === false ? 'D' : 'c'].join('|');
+      return [p.name, p.lifespan, p.photo, p.extra ? p.extra.text : '', n.id === this.focus ? 1 : 0, n.fams, n.spMode || '', this.settings.spouses, n.anc ? 'a' : '', this.settings.gaps ? 'G' + (this.gapsOf(p) || []).join(',') : '', this.selFam.get(n.id) || '', this.selParents.get(n.id) || '', n.wide ? 'w' : '', this.settings.compact === false ? 'D' : 'c'].join('|');
     }
 
     // Photo, silhouette or initials, following the tree's preferences.
@@ -1565,10 +1570,11 @@
           extra +
           `<div class="ftv-life">${esc(p.lifespan)}</div>`;
       }
-      if (this.settings.gaps && Array.isArray(p.gaps)) {
-        const n = p.gaps.length;
+      const gaps = this.gapsOf(p);
+      if (gaps) {
+        const n = gaps.length;
         c.classList.add(n === 0 ? 'ftv-g0' : n <= 2 ? 'ftv-g1' : 'ftv-g2');
-        const tip = n ? (t.gapsMissing || 'Missing') + ': ' + this.gapNames(p.gaps).join(', ') : (t.gapsNone || 'Nothing missing');
+        const tip = n ? (t.gapsMissing || 'Missing') + ': ' + this.gapNames(gaps).join(', ') : (t.gapsNone || 'Nothing missing');
         c.append(el('span', 'ftv-gapcount', { title: tip, 'aria-label': tip, text: n ? String(n) : '✓' }));
       }
       if (p.famc.length > 1) {
@@ -1751,6 +1757,41 @@
       if (this.gapsBtn) this.gapsBtn.classList.toggle('on', on);
       if (!initial && this.nodes) this.render(false);
       if (!initial && this.isTimeline()) this.renderTimeline(true);
+    }
+
+    // What's missing for this person, leaving out the items switched off in ⚙. Null when the view is off.
+    gapsOf(p) {
+      if (!this.settings.gaps || !p || !Array.isArray(p.gaps)) return null;
+      const off = this.settings.gapOff || [];
+      return p.gaps.filter((g) => !off.includes(g));
+    }
+
+    // ⚙: which items count as a gap. Shown only while Research gaps is on.
+    gapChooser() {
+      if (!this.settings.gaps) return '';
+      const t = this.t, off = this.settings.gapOff || [];
+      const names = this.gapNames(GAP_ITEMS);
+      return `<div class="ftv-gapsel" role="group" aria-label="${esc(t.gapsCount || 'Count as a gap')}">` +
+        `<div class="ftv-gapsel-head"><span>${esc(t.gapsCount || 'Count as a gap')}:</span><span>` +
+          `<button type="button" class="ftv-gapsel-all" data-gap="all">${esc(t.gapsAll || 'All')}</button>` +
+          `<button type="button" class="ftv-gapsel-all" data-gap="none">${esc(t.gapsNoneSel || 'None')}</button></span></div>` +
+        `<div class="ftv-gapsel-chips">` +
+          GAP_ITEMS.map((g, i) => { const on = !off.includes(g);
+            return `<button type="button" class="ftv-gapchip${on ? '' : ' off'}" data-gap="${g}" aria-pressed="${on}"><span class="ck" aria-hidden="true">${on ? '✓' : '○'}</span>${esc(names[i])}</button>`; }).join('') +
+        `</div></div>`;
+    }
+
+    setGapItems(which) {
+      let off = (this.settings.gapOff || []).slice();
+      if (which === 'all') off = [];
+      else if (which === 'none') off = GAP_ITEMS.slice();
+      else off = off.includes(which) ? off.filter((g) => g !== which) : off.concat(which);
+      this.settings.gapOff = off;
+      this.saveSettings();
+      this.renderSettings();
+      const again = this.settingsBox.querySelector(`[data-gap="${which}"]`);
+      if (again) again.focus();
+      this.applyGaps();
     }
 
     gapNames(list) {
@@ -2755,7 +2796,7 @@
           (this.cfg.demo ? '' : `<a class="ftv-action" href="${esc(d.url)}">${ICON.link}${esc(t.profile || 'View profile')}</a>`) +
         `</div>` +
         `<div class="ftv-panel-body${partial ? ' ftv-partial' : ''}">` +
-          (this.settings.gaps && Array.isArray(d.gaps) && d.gaps.length ? section(t.gapsView || 'Research gaps', `<div class="ftv-gaplist">${this.gapNames(d.gaps).map((g) => `<span>${esc(g)}</span>`).join('')}</div>`) : '') +
+          (this.settings.gaps && (this.gapsOf(d) || []).length ? section(t.gapsView || 'Research gaps', `<div class="ftv-gaplist">${this.gapNames(this.gapsOf(d)).map((g) => `<span>${esc(g)}</span>`).join('')}</div>`) : '') +
           section(t.events || 'Events', (events ? `<ul class="ftv-events">${events}</ul>` : '') + this.addEventMenu(d)) +
           section(t.parents || 'Parents', (d.parentFamilies || []).length > 1
             ? d.parentFamilies.map((g) => `<h5 class="ftv-subhead">${esc(g.label)}</h5>` + g.parents.map((p) => person(p)).join('')).join('')

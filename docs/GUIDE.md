@@ -160,6 +160,8 @@ The number in the dot is how many items are missing (✓ when nothing is). Hover
 - parents
 - at least one source citation
 
+**Choosing what counts:** while Research gaps is on, **⚙** shows the six items as chips under **Count as a gap**. Tap a chip to stop counting that item (it turns gray and struck through), and tap it again to count it again. **None** and **All** switch them all at once, so to look for one thing, such as every missing birth place, tap **None** and then **Birth place**. If few of your records have sources, switching **Sources** off lets cards turn green once everything else is there. The counts, colors and lists everywhere (cards, profiles and the timeline) use only the items you count. Your choice is remembered in this browser.
+
 Private people aren't checked. The view stays on until you turn it off, and it's included when you print.
 
 ## Generation labels

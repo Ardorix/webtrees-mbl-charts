@@ -66,7 +66,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
     use ModuleChartTrait;
     use ModuleTabTrait;
 
-    public const VERSION = '0.23.0-rc1';
+    public const VERSION = '0.23.0-rc2';
 
     // Names people see. “MBL” are the initials of the author’s father, in whose memory this is made.
     private const BRAND      = 'MBL Charts';
@@ -1180,6 +1180,9 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             'gapParents'    => I18N::translate('Parents'),
             'gapSources'    => I18N::translate('Sources'),
             'gapsMissing'   => I18N::translate('Missing'),
+            'gapsCount'     => I18N::translate('Count as a gap'),
+            'gapsAll'       => I18N::translate('All'),
+            'gapsNoneSel'   => I18N::translate('None'),
             'tourTitle'   => I18N::translate('Welcome to MBL Charts'),
             'tourIntro'   => I18N::translate('Explore your family like a map.'),
             'tourMove'    => I18N::translate('Drag to move around. Scroll or pinch to zoom.'),

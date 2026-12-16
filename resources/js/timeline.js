@@ -140,9 +140,10 @@
           bar = `<div class="ftv-tl-nodates">${esc(t.tlNoDates || 'Dates not known')}</div>`;
         }
         let gapDot = '';
-        if (this.settings.gaps && Array.isArray(p.gaps)) {
-          const n = p.gaps.length;
-          gapDot = `<b class="ftv-tl-gap ${n === 0 ? 'g0' : n <= 2 ? 'g1' : 'g2'}" title="${esc(n ? (t.gapsMissing || 'Missing') + ': ' + this.gapNames(p.gaps).join(', ') : (t.gapsNone || 'Nothing missing'))}">${n || '✓'}</b>`;
+        const gaps = this.gapsOf(p);
+        if (gaps) {
+          const n = gaps.length;
+          gapDot = `<b class="ftv-tl-gap ${n === 0 ? 'g0' : n <= 2 ? 'g1' : 'g2'}" title="${esc(n ? (t.gapsMissing || 'Missing') + ': ' + this.gapNames(gaps).join(', ') : (t.gapsNone || 'Nothing missing'))}">${n || '✓'}</b>`;
         }
         body +=
           `<div class="ftv-tl-row${r.id === this.focus ? ' focus' : ''}" data-id="${esc(r.id)}">` +
