@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBL Charts — User Guide</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#16181b);--ink:light-dark(#22211e,#ebe9e4);--muted:light-dark(#6a665e,#a6a29a);--line:light-dark(#e3dfd6,#30343a);--accent:light-dark(#2563c9,#7aa7ee);--card:light-dark(#ffffff,#1f2226)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:820px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 12px}
+h2{font-size:24px;margin:44px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+a{color:var(--accent)}
+blockquote{margin:20px 0;padding:14px 18px;border-left:4px solid var(--accent);background:var(--card);border-radius:0 12px 12px 0}
+blockquote p{margin:0}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--muted);font-weight:600}
+code{background:var(--card);padding:1px 6px;border-radius:6px;border:1px solid var(--line);overflow-wrap:anywhere}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+@media(max-width:600px){table{font-size:14px}th,td{padding:7px 8px}}
+</style></head><body><main>
+<h1 id="mbl-charts-user-guide">MBL Charts — User Guide</h1>
+<p><strong>MBL Charts</strong> is a modern, interactive family tree for <a href="https://webtrees.net">webtrees</a>, the free open-source genealogy program. It shows your family as a <strong>Tree</strong> or a <strong>Timeline</strong>, from a single entry in webtrees' Charts menu.</p>
+<p>It gives you one tree that you can pan, zoom and explore like a map. You can open anyone's profile with a tap, see how any two people are related, and grow the tree outward (ancestors, descendants, aunts, uncles and cousins) without leaving the page. It works on desktop computers, tablets and phones, and it takes its colours from your webtrees theme.</p>
+<blockquote>
+<p><strong>About the name.</strong> <em>MBL</em> are the initials of the author's father, who spent years traveling and researching his family's history, especially in his retirement. He would have loved to see a tree like this, and to have helped build it. MBL Charts is made in his memory.</p>
+</blockquote>
+<hr />
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#getting-around">Getting around</a>
+   (see also <a href="#timeline">Timeline</a>)</li>
+<li><a href="#the-cards">The cards</a></li>
+<li><a href="#the-profile-panel">The profile panel</a>
+   (see also <a href="#the-mbl-monogram">The MBL monogram</a> and <a href="#adding-people-and-events">Adding people and events</a>)</li>
+<li><a href="#how-are-two-people-related">How are two people related?</a></li>
+<li><a href="#growing-the-tree">Growing the tree</a>
+   (see also <a href="#generation-labels">Generation labels</a>)</li>
+<li><a href="#layouts">Layouts</a></li>
+<li><a href="#settings">Settings</a></li>
+<li><a href="#the-person-page-tab">The person-page tab</a></li>
+<li><a href="#printing">Printing</a>
+   (see also <a href="#research-gaps">Research gaps</a>)</li>
+<li><a href="#what-it-replaces-and-what-it-adds">What it replaces and what it adds</a></li>
+<li><a href="#privacy">Privacy</a></li>
+<li><a href="#for-site-administrators">For site administrators</a></li>
+<li><a href="#keyboard-shortcuts">Keyboard shortcuts</a></li>
+<li><a href="#questions">Questions</a></li>
+</ol>
+<hr />
+<h2 id="getting-around">Getting around</h2>
+<p>Open the tree from <strong>Charts → MBL Charts</strong>, or from the <strong>MBL Charts</strong> tab on anyone's page.</p>
+<table>
+<thead>
+<tr>
+<th>To…</th>
+<th>On a computer</th>
+<th>On a phone or tablet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Move around</td>
+<td>Drag the background or any card</td>
+<td>Drag with one finger</td>
+</tr>
+<tr>
+<td>Zoom</td>
+<td>Scroll wheel or trackpad pinch, or the <strong>+ / −</strong> buttons</td>
+<td>Pinch</td>
+</tr>
+<tr>
+<td>Zoom in on a spot</td>
+<td>Double-click the background</td>
+<td>Pinch</td>
+</tr>
+<tr>
+<td>See everything</td>
+<td><strong>Fit</strong> button</td>
+<td><strong>⋯ → Show the whole tree</strong></td>
+</tr>
+<tr>
+<td>Go back to the start person</td>
+<td><strong>Home</strong> (target) button</td>
+<td><strong>⋯ → Go back to the starting person</strong></td>
+</tr>
+<tr>
+<td>Find someone</td>
+<td>Type in <strong>Find an individual</strong></td>
+<td>Tap <strong>🔍</strong>: the search box opens across the top, with room to see what you type; <strong>✕</strong> closes it</td>
+</tr>
+<tr>
+<td>Full screen</td>
+<td><strong>Full screen</strong> button</td>
+<td><strong>⋯ → Full screen</strong></td>
+</tr>
+<tr>
+<td>Hide or show spouses</td>
+<td><strong>Spouses</strong> switch</td>
+<td><strong>⋯ → Spouses: Hidden | Shown</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The Spouses switch.</strong> Next to <strong>Tree | Timeline</strong>, this on/off switch decides whether husbands, wives and partners are shown. <strong>On</strong> (the default), everyone's every marriage is shown, each with its own children, so you can always tell who the other parent was. <strong>Off</strong>, the tree shows only <strong>the family line of the person in the centre</strong>: relatives by birth or adoption, with no one who married into the family, not even the centre person's own spouse. Every child from every marriage still hangs from their parent, so no one is left out, and adopted children keep their <strong>Adopted</strong> label. Both parents of every ancestor couple stay, since they're both in the line. On a busy tree, a person's ring badge (<strong>⚭ −</strong>) folds away their extra marriages on that card alone, keeping their earliest; <strong>⚭ 2</strong> brings them back.</p>
+<p><strong>On phones</strong> the top bar keeps just three things: <strong>🔍</strong> search, the <strong>Tree | Timeline</strong> switch, and <strong>⋯</strong>. The <strong>⋯</strong> menu holds the other tools, each with its name: <strong>Spouses</strong> (<strong>Hidden</strong> or <strong>Shown</strong>, one tap each), going back to the starting person, showing the whole tree, full screen, research gaps, help and preferences. Tablets and computers show all the buttons, as there's room.</p>
+<p>The browser's <strong>Back</strong> button returns to the previous person, and the page address always matches the person in the centre, so you can bookmark or share it.</p>
+<h2 id="the-cards">The cards</h2>
+<p>Each card shows a person's photo (or a silhouette or initials), name and years. The coloured edge shows <strong>blue for men and rose for women</strong>, in your theme's colours. The person in the centre of the tree has a highlighted card.</p>
+<ul>
+<li><strong>Compact cards</strong> (the default) show one extra fact, such as an occupation or birthplace.</li>
+<li><strong>Detailed cards</strong> show birth and death dates and places, <strong>age at death</strong>, and every fact your site chooses to show in charts.</li>
+</ul>
+<p>Small buttons on some cards:</p>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>⚭ 1</strong> / <strong>⚭ 2</strong> / <strong>⚭ −</strong></td>
+<td>The gold rings always mean marriages, on this badge, on marriage labels and on children chips. With spouses off, <strong>⚭ 1</strong> or <strong>⚭ 2</strong> shows this person's spouse(s). With spouses on, <strong>⚭ −</strong> folds away this person's extra marriages (keeping the earliest) and <strong>⚭ 2</strong> brings them back. The number is how many marriages. On an ancestor, <strong>⚭ 2</strong> centres the tree on them with all their spouses shown.</td>
+</tr>
+<tr>
+<td><strong>↑ 2</strong> (or <strong>↑ Adopted</strong>)</td>
+<td>This person has more than one set of parents: switch between them</td>
+</tr>
+<tr>
+<td><strong>People icon with a number</strong> (👥 2) / <strong>people icon with −</strong></td>
+<td>Show or hide brothers and sisters, on an ancestor or on the person in the centre. The people icon always means brothers and sisters.</td>
+</tr>
+</tbody>
+</table>
+<p>Small <strong>labels</strong> on the lines show the year of marriage (<strong>⚭ 1958</strong>, when the marriage has a date) and mark adoptive or foster parents (<strong>Adopted</strong>, <strong>Foster</strong>). They are always shown.</p>
+<h2 id="the-profile-panel">The profile panel</h2>
+<p><strong>Tap or click any card</strong> to open their profile beside the tree (it slides up from the bottom on phones). It shows:</p>
+<ul>
+<li>photo, full name, years, birth and death with places, <strong>age at death</strong> (shown as "about" when a date is approximate), and parents' ages at the birth (if your site shows them)</li>
+<li><strong>Relationship to me</strong>, under birth and death, if you're signed in and your account is linked to your own record, for example <em>4× great-grandmother, on your father's side</em>, with a small <strong>Show on tree</strong> link</li>
+<li>a short list of their other life events (baptism, marriage, occupation, residence, census, burial…). Birth and death are already at the top, so they appear here only when there's a second record of them.</li>
+<li>parents, spouses with their children, and brothers and sisters. Tap any of them to jump to them on the tree.</li>
+<li>links to the person's full webtrees page and to the other charts on your site (Pedigree, Fan chart, Descendants and so on)</li>
+<li>for editors: <strong>Add an event</strong>, and <strong>Add a father / mother / spouse / child</strong> (see <a href="#adding-people-and-events">Adding people and events</a>)</li>
+</ul>
+<p>Close it with <strong>×</strong>, the <strong>Esc</strong> key, or (on phones) by swiping it down.</p>
+<h2 id="the-mbl-monogram">The MBL monogram</h2>
+<p>The small <strong>MBL</strong> square in the bottom-left corner of the tree (beside the years in the Timeline) shows the name <strong>MBL Charts</strong> when you point at it. Tap or click it for a short <strong>About</strong> card: the version, a link to this guide, and the story of the name. MBL are the initials of the author's father, who spent his retirement researching his family; MBL Charts is made in his honour. Printed trees carry a small "Made with MBL Charts" line at the foot of the page.</p>
+<h2 id="adding-people-and-events">Adding people and events</h2>
+<p>If you're allowed to edit the tree, you can add to it straight from the chart:</p>
+<ul>
+<li><strong>Add an event</strong>, under <strong>Events</strong> in the profile panel, opens a short list: Baptism, Occupation, Residence, Census, Emigration, Immigration and Burial. <strong>Other events…</strong> goes to the person's webtrees page for everything else.</li>
+<li><strong>Add a father / mother / spouse / child</strong>, at the bottom of the panel, and the dashed <strong>Add father / Add mother</strong> cards on the tree add people.</li>
+</ul>
+<p>Each of these opens <strong>webtrees' own form</strong>, already set up for that person and that kind of event. MBL Charts never changes your records itself. That's deliberate: going through webtrees means every change follows the same rules as an edit made on the person's page. Dates and places are checked, you can attach sources and notes, changes wait for approval if your site uses it, and everything is recorded in webtrees' change log, so it can be reviewed and undone. Keeping the records accurate matters more than saving a click.</p>
+<p><strong>After you save, webtrees shows the person's webtrees page, not the chart.</strong> That's how webtrees' forms work, and MBL Charts doesn't change webtrees. To get back, open the <strong>MBL Charts</strong> tab on that page, or choose <strong>MBL Charts</strong> from the Charts menu.</p>
+<h2 id="how-are-two-people-related">How are two people related?</h2>
+<p>Pick any two people and the tree tells you how they're related, in webtrees' own wording and your site's language, for example <em>"Mary Smith is the paternal great-grandmother of Thomas Smith"</em>.</p>
+<table>
+<thead>
+<tr>
+<th>On a…</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Windows / Linux computer</strong></td>
+<td>Hold <strong>Ctrl</strong>, press on one card and drag it onto another</td>
+</tr>
+<tr>
+<td><strong>Mac</strong></td>
+<td>Hold <strong>⌘ Command</strong>, press on one card and drag it onto another</td>
+</tr>
+<tr>
+<td><strong>Phone or tablet</strong></td>
+<td><strong>Press and hold</strong> a card for half a second until it pops, then drag it onto another</td>
+</tr>
+</tbody>
+</table>
+<p>While you drag, a see-through copy of the card moves with your pointer (or finger), tied to the original by a dashed line, with a small tag: <strong>Relationship to…</strong> Over another person, that card lights up and the tag already shows the answer, for example <em>Frederick Otto Halvorsen — grandfather</em>, meaning Frederick is the grandfather of the person you're holding. Let go to see the full answer; press <strong>Esc</strong> (or let go over empty space) to cancel.</p>
+<p>When you let go, a banner appears at the top with the answer. The cards and lines connecting the two people light up, and the tree moves so the whole connection is in view. After a few seconds the rest of the tree comes back into view, while the connection stays highlighted. To clear it, tap <strong>×</strong>, tap any empty space, or press <strong>Esc</strong>. The banner also links to webtrees' detailed relationship chart.</p>
+<p><strong>Relationship to me:</strong> when you're signed in and linked to your own record, every profile shows how that person is related to you, with a <strong>Show on tree</strong> link that lights up the connection.</p>
+<p>Without Ctrl, ⌘ or the long press, a drag always just moves the tree.</p>
+<h2 id="growing-the-tree">Growing the tree</h2>
+<p>You don't have to reload or change charts to see more:</p>
+<ul>
+<li><strong>"Show great-grandparents"</strong> (and so on) above the top row adds a whole generation of ancestors; <strong>"Show grandchildren"</strong> below the bottom row adds one of descendants. It appears only when someone on that row really has another generation beyond it, and it's named for the next row past what you can see. The small <strong>−</strong> beside it always removes the outermost row you can see. These change the same <strong>Ancestors</strong> and <strong>Descendants</strong> settings as the ⚙ menu.</li>
+<li><strong>↑ arrows</strong> resting on the top edge of a card load more ancestors for just that branch.</li>
+<li><strong>The children chip</strong> on a couple shows whether their children are hidden: <strong>⚭ 1970 · 2 ▾</strong> means married in 1970, two children not shown. Tap it to show them; it then reads <strong>⚭ 1970 ▴</strong>, and tapping again folds them away. When the marriage is recorded without a date it reads <strong>⚭ 2 children ▾</strong>; when no marriage is recorded for the couple, just <strong>2 children ▾</strong> (the rings only ever mark a marriage that's in the records). With spouses hidden it sits just under the person's card. When someone's spouses are all showing, each marriage has its own chip with its own count, so you can always tell which children belong to which husband or wife; tapping one shows (or hides) that person's children from every marriage, each under the right couple. Because it's part of the couple's own label, it can't be mistaken for part of another family's line.</li>
+<li><strong>The people button</strong> just above the top-left corner of the centre person's card shows or hides <strong>their own brothers and sisters</strong> (👥 2 when hidden, 👥 − when shown). The ⚙ <strong>Siblings</strong> setting decides whether they start shown.</li>
+<li><strong>The people button</strong> just above the outer top corner of an ancestor's card opens that ancestor's <strong>brothers and sisters</strong> right beside them. The rest of the tree moves over to make room, so lines never cross into other families. Their arrows then open their spouses and children: your <strong>aunts, uncles and cousins</strong>. Where a cousin's family can't fit without crossing other lines, the arrow re-centers the tree on that aunt or uncle instead.</li>
+<li><strong>Dashed "Add father / Add mother" cards</strong> (editors only) mark missing parents. Tap one to add that person in webtrees.</li>
+<li><strong>Every card is a way in.</strong> Anyone on the tree whose parents, brothers and sisters, or children are in your records but not shown has an arrow (or, for children, a children chip) for them. Where that family opens in place, it does. Where it can't, for example the parents of a husband or wife who <strong>married into</strong> the family, whose parents would land among the other side's relatives, the arrow or chip has a <strong>dashed outline</strong> and <strong>re-centers the tree</strong> on that person instead. They stay where they were on screen while their own family unfolds around them, and your browser's <strong>Back</strong> button (or the back gesture on a phone) takes you back to whoever you came from. The browser's Back button works too.</li>
+</ul>
+<h2 id="timeline">Timeline</h2>
+<p>The <strong>Tree | Timeline</strong> switch at the top shows the same family as <strong>lifelines across the years</strong>. Generations are grouped from the oldest down (great-grandparents, grandparents, parents, the centre person's generation, children…), and within each one people are in order of birth.</p>
+<ul>
+<li>Each line runs from birth to death. A faded end means the date is estimated, or the person is living.</li>
+<li><strong>◆</strong> marks a marriage and <strong>•</strong> marks the birth of a child. Hover over them (or tap) for details.</li>
+<li><strong>Point at any year</strong> (on a phone, tap an empty part of the lines) and a marker shows that year, with <strong>everyone's age</strong> in it beside their name. It's an easy way to see how old a grandmother was when a grandchild was born, or who was alive at the same time.</li>
+<li><strong>World events</strong> (switch them on or off in <strong>⚙</strong>) are named in a strip at the top, and the ones that lasted a few years also appear as faint bands behind the lives. The list runs from 1600 to today with something in every year. It leans toward <strong>American, Irish and German</strong> history, plus headline world events, with a few memorable moments (the <em>War of the Worlds</em> broadcast, <em>Star Wars</em>) where history was quiet. Some are there for research value, such as the start of Irish civil registration (1864) and the surviving Irish censuses (1901 and 1911). When names don't all fit, the best-known events are named first and the rest show as small marks under them: <strong>zoom in</strong> to read more, or <strong>tap</strong> any name or mark to read it in full. On a computer the strip stays at the top, under the years, while you scroll down through the family; on a phone it scrolls with the people, to leave room for them.</li>
+<li>Tap any name or line to open the same <strong>profile panel</strong> as the tree. Relationship highlights and research-gap badges show here too.</li>
+<li>Zoom the years with <strong>+ / −</strong> or <strong>Ctrl/⌘ + scroll</strong>, and use <strong>Fit</strong> to see the whole span.</li>
+</ul>
+<p>The timeline uses the same people as the tree, so the <strong>Ancestors</strong>, <strong>Descendants</strong> and <strong>Siblings</strong> settings choose who appears.</p>
+<h2 id="research-gaps">Research gaps</h2>
+<p>Turn on <strong>Research gaps</strong> with the magnifier button in the toolbar (or in <strong>⚙</strong>) to see where your research is incomplete. Each card is outlined and tinted in its colour, with the count in a coloured dot in its top-left corner:</p>
+<table>
+<thead>
+<tr>
+<th>Colour</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Green ✓</td>
+<td>Nothing missing</td>
+</tr>
+<tr>
+<td>Amber</td>
+<td>1–2 things missing</td>
+</tr>
+<tr>
+<td>Red</td>
+<td>3 or more things missing</td>
+</tr>
+</tbody>
+</table>
+<p>The number in the dot is how many items are missing (✓ when nothing is). Hover over it (or open the person's profile) to see which. It checks for:</p>
+<ul>
+<li>birth date (christening or baptism dates count)</li>
+<li>birth place</li>
+<li>death date and death place, for people who have died</li>
+<li>parents</li>
+<li>at least one source citation</li>
+</ul>
+<p>Private people aren't checked. The view stays on until you turn it off, and it's included when you print.</p>
+<h2 id="generation-labels">Generation labels</h2>
+<p>A strip down the left edge names each row of the tree by <strong>generation, counted from the person in the centre</strong>: <em>Grandparents' generation · 2 up</em>, <em>Parents' generation · 1 up</em>, <em>Same generation</em>, <em>Children's generation · 1 down</em>, and so on. Faint bands help your eye follow a row across a wide tree.</p>
+<p>The labels describe generations, not relationships, so they stay true whatever you open: great-aunts and great-uncles sit on the grandparents' row, aunts and uncles on the parents' row, cousins on the centre person's row, and nephews and nieces on the children's row. For someone's exact relationship, tap them and look at <strong>Relationship to me</strong>.</p>
+<p>In the sideways pedigrees the labels run along the top instead. On phones the strip shrinks to just the count (<strong>2↑</strong>, <strong>1↓</strong>). Turn it off with <strong>Generation labels</strong> in ⚙.</p>
+<h2 id="layouts">Layouts</h2>
+<p>Choose in the <strong>⚙</strong> menu:</p>
+<ul>
+<li><strong>Family</strong>: ancestors above as couples, the centre person with brothers and sisters, descendants below. The most complete view.</li>
+<li><strong>Pedigree → / ←</strong>: direct ancestors only, running sideways on wide cards, like webtrees' pedigree chart.</li>
+<li><strong>Pedigree ↑ / ↓</strong>: direct ancestors above or below.</li>
+</ul>
+<h2 id="settings">Settings</h2>
+<p>The <strong>⚙</strong> button (its tooltip says <strong>Preferences</strong>) holds settings, which your browser remembers:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Layout</td>
+<td>Family view or one of the four pedigree directions</td>
+</tr>
+<tr>
+<td>Ancestors</td>
+<td>How many generations up (1–8)</td>
+</tr>
+<tr>
+<td>Descendants</td>
+<td>How many generations down (0–5)</td>
+</tr>
+<tr>
+<td>Siblings</td>
+<td>Show the centre person's brothers and sisters when you centre on someone. The people button beside the centre person shows or hides them for that person either way.</td>
+</tr>
+<tr>
+<td>Spouses</td>
+<td><strong>Shown</strong> or <strong>Hidden</strong>: the same as the <strong>Spouses</strong> switch in the toolbar. Shown is every marriage; Hidden is the family line of the centre person only (relatives by birth or adoption, no one who married in). Changing it clears any choices made with the card buttons.</td>
+</tr>
+<tr>
+<td>Research gaps</td>
+<td>Colors every card by what's missing; the same as the <strong>Research gaps</strong> button in the toolbar (see <a href="#research-gaps">Research gaps</a>)</td>
+</tr>
+<tr>
+<td>World events</td>
+<td>Timeline only: the strip of world events above the lifelines (on by default)</td>
+</tr>
+<tr>
+<td>Compact cards</td>
+<td>Small cards (on) or detailed cards (off). Switching keeps your zoom, so you really see more or less.</td>
+</tr>
+<tr>
+<td>Generation labels</td>
+<td>The strip naming each row's generation (on by default)</td>
+</tr>
+<tr>
+<td>Dark mode</td>
+<td>A dark background, for evenings</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>?</strong> button reopens the quick tour.</p>
+<h2 id="the-person-page-tab">The person-page tab</h2>
+<p>Each person's page in webtrees gets an <strong>MBL Charts</strong> tab with a compact version of the tree centred on them. Its full-screen button opens the full tree.</p>
+<h2 id="printing">Printing</h2>
+<p>The <strong>Print</strong> button (on larger screens) prints the tree exactly as it is now, with its title, fitted to one landscape page, without the toolbar or panels. Arrange the tree first: open the branches you want and choose a layout and card size.</p>
+<h2 id="what-it-replaces-and-what-it-adds">What it replaces and what it adds</h2>
+<p>MBL Charts is <strong>added</strong> to webtrees. It doesn't remove or change anything: all of webtrees' own charts remain in the Charts menu.</p>
+<table>
+<thead>
+<tr>
+<th>Built into webtrees</th>
+<th>MBL Charts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lifespans</strong> and <strong>Timeline</strong> charts</td>
+<td>The Timeline view: lifelines by generation, marriages and births marked, ages at any year, world events, and the shared profile panel</td>
+</tr>
+<tr>
+<td><strong>Pedigree chart</strong> (four directions, fixed boxes)</td>
+<td>The same four directions, plus the family view, with pan/zoom and on-demand expansion</td>
+</tr>
+<tr>
+<td><strong>Interactive tree</strong> (pan, expand, compact mode)</td>
+<td>All of that, plus modern cards, photos, a profile panel, search, relationships and phone gestures</td>
+</tr>
+<tr>
+<td><strong>Hourglass chart</strong> (ancestors and descendants)</td>
+<td>Combined in the family view, with spouses and siblings</td>
+</tr>
+<tr>
+<td><strong>Chart boxes</strong> ("zoom" details, links menu)</td>
+<td>The profile panel: richer details, relationship to you, chart links</td>
+</tr>
+<tr>
+<td><strong>Relationships chart</strong> (pick two people from forms)</td>
+<td>Ctrl/⌘-drag or long-press one person onto another, with the path highlighted on the tree. The full chart is still one tap away.</td>
+</tr>
+<tr>
+<td>Your <strong>Control panel</strong> chart settings</td>
+<td>Followed: chart facts, thumbnails, silhouettes, parents' ages, estimated dates, place-name abbreviation</td>
+</tr>
+<tr>
+<td>Your <strong>theme</strong></td>
+<td>Followed: colours and fonts come from the active theme (webtrees, Clouds, Colors, F.A.B., Minimal, Xenea)</td>
+</tr>
+</tbody>
+</table>
+<p>New things it adds: aunts, uncles and cousins without leaving the page; all spouses at once; switching between birth and adoptive or foster parents; marriage-year and adoption labels; age at death; dark mode; a phone-friendly layout with gestures; and an <strong>MBL Charts</strong> tab on every person's page.</p>
+<h2 id="privacy">Privacy</h2>
+<p>MBL Charts is designed to follow webtrees' own privacy rules everywhere: it shows each person exactly what your site's privacy settings allow them to see, no more, and the details those settings hide are not sent to the browser. If your settings let visitors see living people, MBL Charts shows them too. It <strong>only reads</strong> your family tree. Adding or editing people always happens in webtrees' own forms. That includes every privacy control webtrees offers: the tree's privacy settings, restrictions by fact type or record, and a member's <strong>Restrict to immediate family</strong> limit (set per user under <strong>Control panel → Users</strong>), which MBL Charts follows exactly as webtrees' own pages do.</p>
+<h2 id="for-site-administrators">For site administrators</h2>
+<p><strong>Install:</strong> copy the <code>mbl-charts</code> folder into webtrees' <code>modules_v4/</code> folder, so that you have <code>modules_v4/mbl-charts/module.php</code>. Then enable it under <strong>Control panel → Modules → Charts</strong> and <strong>→ Tabs</strong>. There are no database changes. <strong>Uninstall:</strong> delete the folder, or rename it <code>mbl-charts.disable</code> to switch it off.</p>
+<p><strong>Requirements:</strong> webtrees 2.2 (PHP 8.3 or later) and any modern browser.</p>
+<p><strong>Privacy:</strong> MBL Charts follows your tree's privacy settings (Control panel → Trees → Privacy) exactly as webtrees' own charts do: living people, records and facts marked private or confidential, private families and photos, <em>Show private relationships</em>, and <em>Visitors must sign in</em>. MBL Charts shows each visitor, member or editor exactly what those settings allow them, no more and no less; whatever the settings hide from someone appears to them only as <strong>Private</strong>, with no dates, places or facts, and without saying whether they're living. If your settings let visitors see living people, MBL Charts will show those people to visitors too. To limit MBL Charts to signed-in members, set its access level under <strong>Control panel → Modules → Charts</strong> and <strong>→ Tabs</strong>.</p>
+<p><strong>Settings it follows</strong> (Control panel → Trees → Preferences): <em>Other facts to show in charts</em>, <em>Thumbnail images</em>, <em>Use silhouettes</em>, <em>Age of parents next to child's birth date</em>, <em>Estimated dates for birth and death</em>, <em>Abbreviate place names</em>, and <em>Default individual</em>.</p>
+<p><strong>Relationship to me</strong> needs each user's account to be linked to their own record (<strong>My account → Individual record</strong>, or by an administrator under user settings).</p>
+<p><strong>Docker:</strong> if webtrees runs in a container, put the folder in whatever host folder is mapped to <code>/var/www/html/modules_v4</code> (or <code>/var/www/webtrees/modules_v4</code>, depending on the image).</p>
+<h2 id="keyboard-shortcuts">Keyboard shortcuts</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arrow keys</td>
+<td>Move around</td>
+</tr>
+<tr>
+<td>+ / −</td>
+<td>Zoom in / out</td>
+</tr>
+<tr>
+<td>0</td>
+<td>Fit the whole tree</td>
+</tr>
+<tr>
+<td>Esc</td>
+<td>Close the panel and clear a relationship</td>
+</tr>
+<tr>
+<td>Ctrl / ⌘ + drag</td>
+<td>Compare two people</td>
+</tr>
+</tbody>
+</table>
+<h2 id="questions">Questions</h2>
+<p><strong>The tree looks the same after an update.</strong> Your browser may have kept the old version. Press <strong>Ctrl+F5</strong> (Windows) or <strong>⌘⇧R</strong> (Mac).</p>
+<p><strong>I don't see "Relationship to me".</strong> Sign in, and link your account to your own record under <strong>My account</strong>.</p>
+<p><strong>Someone's photo doesn't show.</strong> The tree uses each person's <em>highlighted</em> (main) image in webtrees, and only if your site shows thumbnails in charts.</p>
+<p><strong>Why does saving an event or a new person take me to their webtrees page?</strong> MBL Charts uses webtrees' own forms for every change, so your edits follow webtrees' rules, approvals and change log (see <a href="#adding-people-and-events">Adding people and events</a>). Those forms always return to the person's page. Use the <strong>MBL Charts</strong> tab there to get back to the tree.</p>
+<p><strong>Why don't the people in the top row have "Add father / Add mother" cards?</strong> The top row is as far up as the tree is set to show, so it draws nothing above it. Use <strong>Show great-grandparents</strong> (or whichever generation is next), or tap the person and use <strong>Add a father / Add a mother</strong> in their profile.</p>
+<p><strong>Why can't I open the parents of someone who married into the family right where they are?</strong> Their parents would sit in the row above, among the other family's relatives, with lines crossing between two unrelated families. So their arrow (dashed outline) re-centers the tree on them instead, and your browser's <strong>Back</strong> button returns you.</p>
+<p><strong>Cousins re-center the tree instead of opening in place.</strong> This happens when their family can't be drawn there without crossing other families' lines. Centring on their parent shows them clearly.</p>
+<hr />
+<p><em>MBL Charts is copyright © 2026 Ardorix and free software under the GNU General Public License, version 3 or later, the same licence as webtrees. It comes with no warranty; see the licence for details.</em></p>
+</main></body></html>

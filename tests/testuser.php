@@ -1,0 +1,53 @@
+<?php
+// MBL Charts test helper. Copyright (C) 2026 Ardorix. SPDX-License-Identifier: GPL-3.0-or-later
+// usage: php testuser.php member   — creates (or resets) a plain member account "member" / "member12345"
+//        php testuser.php signin 1|0 — turns “visitors must sign in” on or off
+//        php testuser.php access LEVEL — sets who may use MBL Charts' chart and tab (2 visitors, 1 members, 0 managers)
+//        php testuser.php link XREF STEPS — links "member" to a person, with “Restrict to immediate family” at STEPS (0 = off)
+//        php testuser.php resn TAG|@XREF LEVEL — adds a privacy restriction by fact type (TAG) or for one record (@XREF)
+//        php testuser.php resnclear — removes the restrictions added by “resn”
+$d  = new PDO('sqlite:/home/claude/site/webtrees/data/webtrees.sqlite');
+$id = $d->query("select gedcom_id from wt_gedcom where gedcom_name='family'")->fetchColumn();
+if ($argv[1] === 'member') {
+    $u = $d->query("select user_id from wt_user where user_name='member'")->fetchColumn();
+    if (!$u) {
+        $d->prepare("insert into wt_user (user_name, real_name, email, password) values ('member','Test Member','member@example.com',?)")->execute([password_hash('member12345', PASSWORD_DEFAULT)]);
+        $u = $d->lastInsertId();
+    }
+    foreach (['verified' => '1', 'verified_by_admin' => '1', 'language' => 'en-US'] as $k => $v) {
+        $d->prepare('delete from wt_user_setting where user_id=? and setting_name=?')->execute([$u, $k]);
+        $d->prepare('insert into wt_user_setting values (?,?,?)')->execute([$u, $k, $v]);
+    }
+    $d->prepare('delete from wt_user_gedcom_setting where user_id=? and gedcom_id=?')->execute([$u, $id]);
+    $d->prepare("insert into wt_user_gedcom_setting values (?,?,'canedit','access')")->execute([$u, $id]);
+    echo "member ready\n";
+}
+if ($argv[1] === 'signin') {
+    // “Visitors must sign in” (Control panel → Trees → Privacy) is the tree's “private” flag.
+    $d->prepare('update wt_gedcom set private=? where gedcom_id=?')->execute([(int) $argv[2], $id]);
+    echo "sign-in required: {$argv[2]}\n";
+}
+if ($argv[1] === 'access') {
+    $d->prepare("delete from wt_module_privacy where module_name='_mbl-charts_' and gedcom_id=?")->execute([$id]);
+    foreach (['Fisharebest\\Webtrees\\Module\\ModuleChartInterface', 'Fisharebest\\Webtrees\\Module\\ModuleTabInterface'] as $i) {
+        $d->prepare("insert into wt_module_privacy (module_name, gedcom_id, interface, access_level) values ('_mbl-charts_',?,?,?)")->execute([$id, $i, (int) $argv[2]]);
+    }
+    echo "access set to {$argv[2]}\n";
+}
+if ($argv[1] === 'link') {
+    $u = $d->query("select user_id from wt_user where user_name='member'")->fetchColumn();
+    foreach (['gedcomid' => $argv[2], 'RELATIONSHIP_PATH_LENGTH' => $argv[3]] as $k => $v) {
+        $d->prepare('delete from wt_user_gedcom_setting where user_id=? and gedcom_id=? and setting_name=?')->execute([$u, $id, $k]);
+        $d->prepare('insert into wt_user_gedcom_setting values (?,?,?,?)')->execute([$u, $id, $k, $v]);
+    }
+    echo "member linked to {$argv[2]}, steps {$argv[3]}\n";
+}
+if ($argv[1] === 'resn') {
+    [$xref, $tag] = str_starts_with($argv[2], '@') ? [substr($argv[2], 1), null] : [null, $argv[2]];
+    $d->prepare("insert into wt_default_resn (gedcom_id, xref, tag_type, resn, comment) values (?,?,?,?,'mbl-audit')")->execute([$id, $xref, $tag, $argv[3]]);
+    echo "restriction {$argv[2]} {$argv[3]}\n";
+}
+if ($argv[1] === 'resnclear') {
+    $d->prepare("delete from wt_default_resn where comment='mbl-audit'")->execute();
+    echo "audit restrictions removed\n";
+}

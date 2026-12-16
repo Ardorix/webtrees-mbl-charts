@@ -1,0 +1,9 @@
+# Test screenshots and scratch output
+tests/shots/
+*.zip
+__pycache__/
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

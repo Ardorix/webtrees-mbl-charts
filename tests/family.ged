@@ -1,0 +1,486 @@
+0 HEAD
+1 SOUR TEST
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Walter E /Halvorsen/
+1 SEX M
+1 BIRT
+2 DATE 1935
+2 PLAC Duluth, Minnesota, USA
+1 OCCU Pharmacist
+1 SOUR @S1@
+2 PAGE Birth register
+1 FAMC @F2@
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Marlene /Pemberton/
+1 SEX F
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Gordon R /Halvorsen/
+1 SEX M
+1 BIRT
+2 DATE 1937
+2 PLAC Duluth, Minnesota, USA
+1 FAMC @F2@
+1 FAMS @F11@
+1 FAMS @F12@
+0 @I4@ INDI
+1 NAME Dennis Wayne /Halvorsen/
+1 SEX M
+1 BIRT
+2 DATE 1959
+2 PLAC St. Cloud, Minnesota, USA
+1 DEAT
+2 DATE 1966
+2 PLAC St. Cloud, Minnesota, USA
+1 FAMC @F1@
+0 @I5@ INDI
+1 NAME Stuart A /Halvorsen/
+1 SEX M
+1 BIRT
+2 DATE 1962
+1 FAMC @F1@
+0 @I6@ INDI
+1 NAME Harold N /Halvorsen/
+1 SEX M
+1 BIRT
+2 DATE 4 SEP 1905
+2 PLAC Duluth, Minnesota, USA
+1 DEAT
+2 DATE 1981
+2 PLAC Superior, Wisconsin, USA
+1 OCCU Ore dock foreman
+1 SOUR @S1@
+2 PAGE Birth register
+1 FAMC @F3@
+1 FAMS @F2@
+0 @I7@ INDI
+1 NAME Agnes Louise /Whitford/
+1 SEX F
+1 BIRT
+2 DATE 1908
+2 PLAC Duluth, Minnesota, USA
+1 DEAT
+2 DATE 1989
+2 PLAC Duluth, Minnesota, USA
+1 SOUR @S1@
+2 PAGE Birth register
+1 FAMC @F4@
+1 FAMS @F2@
+0 @I8@ INDI
+1 NAME Frederick Otto /Halvorsen/
+1 SEX M
+1 BIRT
+2 DATE 1871
+2 PLAC Bergen, Norway
+1 DEAT
+2 DATE 1944
+2 PLAC Duluth, Minnesota, USA
+1 OCCU Fisherman
+1 FAMC @F10@
+1 FAMS @F3@
+0 @I9@ INDI
+1 NAME Ida Belle /Ashby/
+1 SEX F
+1 BIRT
+2 DATE 1876
+2 PLAC Eau Claire, Wisconsin, USA
+1 DEAT
+2 DATE 1958
+1 FAMS @F3@
+0 @I10@ INDI
+1 NAME Bartholomew /Whitford/
+1 SEX M
+1 BIRT
+2 DATE 1869
+2 PLAC Exeter, Devon, England
+1 DEAT
+2 DATE 1948
+2 PLAC Duluth, Minnesota, USA
+1 OCCU Stonemason
+1 SOUR @S1@
+2 PAGE Birth register
+1 FAMC @F5@
+1 FAMS @F4@
+0 @I11@ INDI
+1 NAME Honora /Dunleavy/
+1 SEX F
+1 BIRT
+2 DATE 1878
+2 PLAC Halifax, Nova Scotia, Canada
+1 DEAT
+2 DATE 1963
+2 PLAC Duluth, Minnesota, USA
+1 SOUR @S1@
+2 PAGE Birth register
+1 FAMC @F9@
+1 FAMS @F4@
+0 @I12@ INDI
+1 NAME James /Whitford/
+1 SEX M
+1 BIRT
+2 DATE 1837
+2 PLAC Crediton, Devon, England
+1 DEAT
+2 DATE 1903
+1 OCCU Shepherd
+1 FAMC @F6@
+1 FAMS @F5@
+0 @I13@ INDI
+1 NAME Mary /Kinsella/
+1 SEX F
+1 BIRT
+2 DATE 1840
+2 PLAC Exeter, Devon, England
+1 DEAT
+2 DATE 1917
+1 FAMS @F5@
+0 @I14@ INDI
+1 NAME Eamon J /Whitford/
+1 SEX M
+1 BIRT
+2 DATE 1808
+2 PLAC Exeter, Devon, England
+1 DEAT
+2 DATE 1879
+1 OCCU Thatcher
+1 FAMC @F7@
+1 FAMS @F6@
+0 @I15@ INDI
+1 NAME Johanna /Tierney/
+1 SEX F
+1 BIRT
+2 DATE 1813
+2 PLAC Exeter, Devon, England
+1 DEAT
+2 DATE 1858
+1 FAMC @F8@
+1 FAMS @F6@
+0 @I16@ INDI
+1 NAME Bartholomew /Whitford/
+1 SEX M
+1 BIRT
+2 DATE 1771
+2 PLAC Exeter, Devon, England
+1 DEAT
+2 DATE 1846
+1 FAMS @F7@
+0 @I17@ INDI
+1 NAME Ellen /O'Rourke/
+1 SEX F
+1 BIRT
+2 DATE 1779
+2 PLAC Exeter, Devon, England
+1 DEAT
+2 DATE 1832
+1 FAMS @F7@
+0 @I18@ INDI
+1 NAME William /Tierney/
+1 SEX M
+1 DEAT
+2 DATE ABT 1845
+1 FAMS @F8@
+0 @I19@ INDI
+1 NAME Ellen /O'Malley/
+1 SEX F
+1 DEAT
+2 DATE ABT 1851
+1 FAMS @F8@
+0 @I20@ INDI
+1 NAME Patrick /Dunleavy/
+1 SEX M
+1 BIRT
+2 DATE 1844
+2 PLAC Halifax, Nova Scotia, Canada
+1 DEAT
+2 DATE 1911
+1 FAMS @F9@
+0 @I21@ INDI
+1 NAME Margaret /Garrity/
+1 SEX F
+1 BIRT
+2 DATE 1849
+2 PLAC Halifax, Nova Scotia, Canada
+1 DEAT
+2 DATE 1925
+1 FAMS @F9@
+0 @I22@ INDI
+1 NAME Joseph /Halvorsen/
+1 SEX M
+1 BIRT
+2 DATE 1838
+2 PLAC Bergen, Norway
+1 DEAT
+2 DATE 1902
+2 PLAC Duluth, Minnesota, USA
+1 FAMS @F10@
+0 @I23@ INDI
+1 NAME Catherine /Vogel/
+1 SEX F
+1 BIRT
+2 DATE 1842
+2 PLAC Bremen, Germany
+1 DEAT
+2 DATE 1911
+1 FAMS @F10@
+0 @I24@ INDI
+1 NAME Thomas /Whitford/
+1 SEX M
+1 BIRT
+2 DATE 1911
+2 PLAC Duluth, Minnesota, USA
+1 DEAT
+2 DATE 1986
+1 FAMC @F4@
+1 FAMS @F15@
+0 @I25@ INDI
+1 NAME Helen /Whitford/
+1 SEX F
+1 BIRT
+2 DATE 1914
+2 PLAC Duluth, Minnesota, USA
+1 DEAT
+2 DATE 2003
+1 FAMC @F4@
+0 @I26@ INDI
+1 NAME Susan /Halvorsen/
+1 SEX F
+1 BIRT
+2 DATE 1940
+1 FAMC @F2@
+0 @I27@ INDI
+1 NAME Barbara /Lindqvist/
+1 SEX F
+1 BIRT
+2 DATE 1939
+1 FAMS @F11@
+0 @I28@ INDI
+1 NAME Michael /Halvorsen/
+1 SEX M
+1 BIRT
+2 DATE 1964
+1 FAMC @F11@
+2 PEDI adopted
+1 FAMC @F13@
+2 PEDI birth
+0 @I29@ INDI
+1 NAME Dorothy /Prescott/
+1 SEX F
+1 BIRT
+2 DATE 1945
+1 FAMS @F12@
+0 @I30@ INDI
+1 NAME Grace /Halvorsen/
+1 SEX F
+1 BIRT
+2 DATE 1972
+1 FAMC @F12@
+0 @I31@ INDI
+1 NAME John /Kowal/
+1 SEX M
+1 BIRT
+2 DATE 1938
+2 PLAC Minneapolis, Minnesota, USA
+1 DEAT
+2 DATE 1999
+1 FAMS @F13@
+0 @I32@ INDI
+1 NAME Ellen /Bramwell/
+1 SEX F
+1 BIRT
+2 DATE 1941
+1 FAMS @F13@
+0 @I33@ INDI
+1 NAME Robert /Halvorsen/
+1 SEX M
+1 BIRT
+2 DATE 1902
+2 PLAC Duluth, Minnesota, USA
+1 DEAT
+2 DATE 1977
+1 FAMC @F3@
+1 FAMS @F14@
+0 @I34@ INDI
+1 NAME Alice /Delaney/
+1 SEX F
+1 BIRT
+2 DATE 1906
+1 DEAT
+2 DATE 1990
+1 FAMS @F14@
+0 @I35@ INDI
+1 NAME James /Halvorsen/
+1 SEX M
+1 BIRT
+2 DATE 1930
+1 FAMC @F14@
+0 @I36@ INDI
+1 NAME Carol /Halvorsen/
+1 SEX F
+1 BIRT
+2 DATE 1933
+1 FAMC @F14@
+0 @I37@ INDI
+1 NAME Rose /Quinlan/
+1 SEX F
+1 BIRT
+2 DATE 1913
+1 DEAT
+2 DATE 2006
+1 FAMS @F15@
+0 @I38@ INDI
+1 NAME Patrick /Whitford/
+1 SEX M
+1 BIRT
+2 DATE 1940
+1 FAMC @F15@
+0 @I39@ INDI
+1 NAME Michael /Whitford/
+1 SEX M
+1 BIRT
+2 DATE 1864
+2 PLAC Exeter, Devon, England
+1 DEAT
+2 DATE 1933
+1 FAMC @F5@
+1 FAMS @F16@
+0 @I40@ INDI
+1 NAME Bridget /Whitford/
+1 SEX F
+1 BIRT
+2 DATE 1866
+2 PLAC Exeter, Devon, England
+1 DEAT
+2 DATE 1944
+1 FAMC @F5@
+0 @I41@ INDI
+1 NAME Denis /Whitford/
+1 SEX M
+1 BIRT
+2 DATE 1871
+2 PLAC Exeter, Devon, England
+1 DEAT
+2 DATE 1952
+1 FAMC @F5@
+0 @I42@ INDI
+1 NAME Hannah /Whitford/
+1 SEX F
+1 BIRT
+2 DATE 1874
+2 PLAC Exeter, Devon, England
+1 DEAT
+2 DATE 1960
+1 FAMC @F5@
+0 @I43@ INDI
+1 NAME Nora /Fennelly/
+1 SEX F
+1 BIRT
+2 DATE 1868
+1 DEAT
+2 DATE 1939
+1 FAMS @F16@
+0 @I44@ INDI
+1 NAME Daniel /Whitford/
+1 SEX M
+1 BIRT
+2 DATE 1896
+1 DEAT
+2 DATE 1971
+1 FAMC @F16@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 MARR
+2 DATE 1958
+1 CHIL @I4@
+1 CHIL @I5@
+0 @F2@ FAM
+1 HUSB @I6@
+1 WIFE @I7@
+1 MARR
+2 DATE 1932
+1 CHIL @I1@
+1 CHIL @I3@
+1 CHIL @I26@
+0 @F3@ FAM
+1 HUSB @I8@
+1 WIFE @I9@
+1 CHIL @I33@
+1 CHIL @I6@
+0 @F14@ FAM
+1 HUSB @I33@
+1 WIFE @I34@
+1 MARR
+2 DATE 1928
+1 CHIL @I35@
+1 CHIL @I36@
+0 @F15@ FAM
+1 HUSB @I24@
+1 WIFE @I37@
+1 MARR
+2 DATE 1937
+1 CHIL @I38@
+0 @F4@ FAM
+1 HUSB @I10@
+1 WIFE @I11@
+1 MARR
+2 DATE 1902
+1 CHIL @I7@
+1 CHIL @I24@
+1 CHIL @I25@
+0 @F5@ FAM
+1 HUSB @I12@
+1 WIFE @I13@
+1 CHIL @I39@
+1 CHIL @I40@
+1 CHIL @I10@
+1 CHIL @I41@
+1 CHIL @I42@
+0 @F16@ FAM
+1 HUSB @I39@
+1 WIFE @I43@
+1 MARR
+2 DATE 1891
+1 CHIL @I44@
+0 @F6@ FAM
+1 HUSB @I14@
+1 WIFE @I15@
+1 CHIL @I12@
+0 @F7@ FAM
+1 HUSB @I16@
+1 WIFE @I17@
+1 CHIL @I14@
+0 @F8@ FAM
+1 HUSB @I18@
+1 WIFE @I19@
+1 CHIL @I15@
+0 @F9@ FAM
+1 HUSB @I20@
+1 WIFE @I21@
+1 CHIL @I11@
+0 @F10@ FAM
+1 HUSB @I22@
+1 WIFE @I23@
+1 CHIL @I8@
+0 @F11@ FAM
+1 HUSB @I3@
+1 WIFE @I27@
+1 MARR Y
+1 CHIL @I28@
+0 @F12@ FAM
+1 HUSB @I3@
+1 WIFE @I29@
+1 MARR
+2 DATE 1970
+1 CHIL @I30@
+0 @F13@ FAM
+1 HUSB @I31@
+1 WIFE @I32@
+1 CHIL @I28@
+0 @S1@ SOUR
+1 TITL Parish registers
+0 TRLR
