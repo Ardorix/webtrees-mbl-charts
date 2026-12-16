@@ -66,7 +66,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
     use ModuleChartTrait;
     use ModuleTabTrait;
 
-    public const VERSION = '0.22.1';
+    public const VERSION = '0.23.0-rc1';
 
     // Names people see. “MBL” are the initials of the author’s father, in whose memory this is made.
     private const BRAND      = 'MBL Charts';
@@ -436,17 +436,17 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             foreach ($individual->facts($tags, true) as $fact) {
                 $date  = $fact->date();
                 $place = $fact->place();
-                $value = trim(strip_tags($fact->value()));
+                $value = trim($this->plain($fact->value()));
                 if (str_starts_with($value, '@')) {
                     $value = '';
                 }
                 $tag = substr((string) strrchr(':' . $fact->tag(), ':'), 1); // “INDI:BIRT” → “BIRT”
                 $data['events'][] = [
                     'tag'   => $tag,
-                    'label' => strip_tags($fact->label()),
-                    'date'  => $date->isOK() ? strip_tags($date->display($tree)) : '',
+                    'label' => $this->plain($fact->label()),
+                    'date'  => $date->isOK() ? $this->plain($date->display($tree)) : '',
                     'year'  => $date->isOK() ? $date->minimumDate()->year() : null,
-                    'place' => $place->gedcomName() !== '' ? strip_tags($place->shortName()) : '',
+                    'place' => $place->gedcomName() !== '' ? $this->plain($place->shortName()) : '',
                     'value' => $value,
                     'ages'  => in_array($tag, Gedcom::BIRTH_EVENTS, true) ? $this->parentsAge($individual, $date) : [],
                 ];
@@ -467,7 +467,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             $data['addEvents'] = [];
             foreach (['BAPM', 'OCCU', 'RESI', 'CENS', 'EMIG', 'IMMI', 'BURI'] as $tag) {
                 $data['addEvents'][] = [
-                    'label' => strip_tags(Registry::elementFactory()->make('INDI:' . $tag)->label()),
+                    'label' => $this->plain(Registry::elementFactory()->make('INDI:' . $tag)->label()),
                     'url'   => route(AddNewFact::class, ['tree' => $tree->name(), 'xref' => $individual->xref(), 'fact' => $tag]),
                 ];
             }
@@ -626,10 +626,10 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
         }
 
         return [
-            'date'  => $ok ? strip_tags($date->display()) : '',
+            'date'  => $ok ? $this->plain($date->display()) : '',
             'year'  => $ok ? $date->minimumDate()->year() : null,
             'place' => $pl,
-            'short' => $pl !== '' ? strip_tags($place->shortName()) : '',
+            'short' => $pl !== '' ? $this->plain($place->shortName()) : '',
         ];
     }
 
@@ -715,16 +715,16 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             $fact = $individual->facts([$tag])->first();
 
             if ($fact instanceof Fact) {
-                $value = trim(strip_tags($fact->value()));
+                $value = trim($this->plain($fact->value()));
                 if ($value === 'Y' || str_starts_with($value, '@')) {
                     $value = '';
                 }
-                $place = $fact->place()->gedcomName() !== '' ? strip_tags($fact->place()->shortName()) : '';
+                $place = $fact->place()->gedcomName() !== '' ? $this->plain($fact->place()->shortName()) : '';
                 $date  = $fact->date()->isOK() ? (string) $fact->date()->minimumDate()->year() : '';
                 $text  = $value !== '' ? $value : trim($date . ' ' . $place);
 
                 if ($text !== '') {
-                    $list[] = ['label' => strip_tags($fact->label()), 'text' => $text];
+                    $list[] = ['label' => $this->plain($fact->label()), 'text' => $text];
                 }
             }
         }
@@ -986,7 +986,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             'found'    => true,
             'name'     => $name,
             'short'    => preg_replace('/^(paternal|maternal)[\s-]+/iu', '', $this->tidyRelationship($name)[0]) ?? $name,
-            'sentence' => I18N::translate('%1$s is the %2$s of %3$s', strip_tags($two->fullName()), $name, strip_tags($one->fullName())),
+            'sentence' => I18N::translate('%1$s is the %2$s of %3$s', $this->cleanName(strip_tags($two->fullName())), $this->plain($name), $this->cleanName(strip_tags($one->fullName()))),
             'path'     => $path,
             'chartUrl' => $chart_url,
         ]);
@@ -1064,6 +1064,12 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
         }
 
         return array_reverse($path);
+    }
+
+    // Text for the page's script, which escapes it itself: no tags, no HTML entities.
+    private function plain(string $html): string
+    {
+        return html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
     }
 
     private function cleanName(string $name): string
@@ -1150,6 +1156,9 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             'notRelated'  => I18N::translate('No relationship found'),
             'relHint'     => I18N::translate('Drop on another person to see how they are related'),
             'relChart'    => I18N::translate('Relationship chart'),
+            'pathLong'    => I18N::translate('This path is too long to open in the tree, so it’s shown on its own.'),
+            'pathShape'   => I18N::translate('This path runs through another family’s line, which the tree can’t open from here, so it’s shown on its own.'),
+            'backToTree'  => I18N::translate('Back to the tree'),
             'help'        => I18N::translate('Help'),
             'gapsView'    => I18N::translate('Research gaps'),
             'treeView'    => I18N::translate('Tree'),

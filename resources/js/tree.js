@@ -165,6 +165,9 @@
       this.selParents = new Map();
       this.spouseMode = new Map();     // per person: 'all' | 'one' | 'none' (overrides the ⚙ setting)
       this.expandedSibs = new Set();   // ancestors whose brothers and sisters are shown
+      this.pathUp = new Set();         // people whose parents are shown because a relationship path runs through them
+      this.pathView = null;            // { ids, types, why, saved } while a relationship path is shown on its own
+      this.pathMaxSteps = 8;           // longer relationship paths are shown on their own, not opened in the tree
       this.cards = new Map();
       this.view = { x: 0, y: 0, k: 1 };
       this.loaded = new Set();
@@ -556,7 +559,7 @@
             this.centerOnFocus(false, true);
             return;
           }
-          this.expandedUp.clear(); this.expandedDown.clear(); this.collapsedDown.clear();
+          this.expandedUp.clear(); this.expandedDown.clear(); this.collapsedDown.clear(); this.pathUp.clear();
           if (k === 'siblings') this.focusSibs = null;
           this.setFocus(this.focus, false);
         });
@@ -703,7 +706,8 @@
 
       const changed = this.focus !== xref;
       this.focus = xref;
-      if (changed) { this.expandedDown.clear(); this.collapsedDown.clear(); this.expandedSibs.clear(); this.focusSibs = null; }
+      if (this.pathView) { this.pathView = null; this.root.classList.remove('ftv-pathview'); }
+      if (changed) { this.expandedDown.clear(); this.collapsedDown.clear(); this.expandedSibs.clear(); this.pathUp.clear(); this.focusSibs = null; }
       this.layout();
       this.render(!first);
       const n = this.nodeFor(xref);
@@ -740,6 +744,10 @@
         this.labels = [];
         this.sibPlaced = [];
 
+        if (this.pathView) {
+          this.layoutPathView();
+          return;
+        }
         if (this.settings.layout !== 'family') {
           this.layoutPedigree(this.settings.layout.slice(9));
           return;
@@ -1112,7 +1120,9 @@
       const p = this.people[id];
       if (!p) return null;
       if (gens <= 0) {
-        if (this.expandedUp.has(id)) gens = 3; else return null;
+        if (this.expandedUp.has(id)) gens = 3;
+        else if (this.pathUp.has(id)) gens = 1;   // just their parents, for a relationship path
+        else return null;
       }
       const fam = this.parentFamOf(p);
       const ghosts = this.cfg.canEdit && p.canEdit;
@@ -1761,8 +1771,12 @@
         this.say(this.t.error || 'Error');
         return;
       }
-      this.busy(false);
       this.relPath = data.found ? data.path : null;
+      if (this.pathView) this.leavePathView(false);
+      if (this.relPath && !this.isTimeline()) {
+        try { await this.revealPath(this.relPath); } catch (e) { /* the path is still highlighted where it's on the tree */ }
+      }
+      this.busy(false);
       this.showRelBar(data);
       this.root.classList.add('ftv-relating');
       clearTimeout(this._relT);
@@ -1770,6 +1784,159 @@
       this._relT = setTimeout(() => this.root.classList.remove('ftv-relating'), 5000);
       this.drawRelPath();
       this.showPath();
+    }
+
+    // How each step of a path goes: 'up' (child to parent), 'down', 'spouse' or 'sib'.
+    pathSteps(ids, famIds) {
+      const F = this.families, out = [];
+      for (let i = 0; i + 1 < ids.length; i++) {
+        const f = F[famIds[i]], a = ids[i], b = ids[i + 1];
+        if (!f) return null;
+        const parent = (x) => f.husb === x || f.wife === x, child = (x) => f.children.includes(x);
+        if (child(a) && parent(b)) out.push('up');
+        else if (parent(a) && child(b)) out.push('down');
+        else if (parent(a) && parent(b)) out.push('spouse');
+        else if (child(a) && child(b)) out.push('sib');
+        else return null;
+      }
+      return out;
+    }
+
+    // Can the family tree, centered on ids[c], show the whole path? From the center, each
+    // way along the path may go up the line of ancestors, across to one brother or sister,
+    // down through their descendants, and end with one spouse. Returns what to open, or null.
+    pathPlan(ids, famIds, types, c) {
+      const rev = { up: 'down', down: 'up', spouse: 'spouse', sib: 'sib' };
+      const halves = [
+        { people: ids.slice(c), fams: famIds.slice(c), types: types.slice(c) },
+        { people: ids.slice(0, c + 1).reverse(), fams: famIds.slice(0, c).reverse(), types: types.slice(0, c).reverse().map((t) => rev[t]) },
+      ];
+      const plan = { up: [], sibs: [], focusSibs: false, down: [], spouseAll: [] };
+      for (const h of halves) {
+        const t = h.types, P = h.people;
+        let i = 0;
+        while (t[i] === 'up') i++;
+        const a = i;
+        // Across to a brother or sister: their branch opens beside the ancestor (or the center person).
+        let across = -1;
+        if (t[i] === 'sib') { across = a; i++; }
+        else if (a > 0 && t[i] === 'down') across = a - 1;       // up to the parents, down to another child
+        if (across === 0) plan.focusSibs = true; else if (across > 0) plan.sibs.push(P[across]);
+        const downFrom = i;
+        while (t[i] === 'down') i++;
+        for (let j = downFrom; j < i; j++) {
+          // Up to the parents and straight back down counts as a turn, not a step down from them.
+          if (j === downFrom && across === a - 1 && t[j - 1] === 'up') continue;
+          plan.down.push(P[j]);
+          if ((this.people[P[j]].fams || []).length > 1) plan.spouseAll.push(P[j]);
+        }
+        if (t[i] === 'spouse') { plan.spouseAll.push(P[i]); i++; }
+        if (i < t.length) return null;
+        for (let j = 0; j < a; j++) plan.up.push({ id: P[j], gen: j });
+      }
+      return plan;
+    }
+
+    // Open just the branches the path runs through, so it can be drawn end to end.
+    // A path too long to fit, or one the tree can't lay out, is shown on its own instead.
+    async revealPath(path) {
+      const ids = path.filter((_, i) => i % 2 === 0), famIds = path.filter((_, i) => i % 2 === 1);
+      if (ids.length < 2) return;
+      await Promise.all(ids.map((id) => this.load(id, 1, 1, null, true)));
+      if (!ids.every((id) => this.people[id])) return;
+      const types = this.pathSteps(ids, famIds);
+      if (!types) return;
+      const shownNow = () => ids.every((id) => this.nodeFor(id));
+      if (types.length > this.pathMaxSteps) { this.enterPathView(ids, types, 'long'); return; }
+      if (shownNow()) return;
+      if (this.settings.layout !== 'family') { this.enterPathView(ids, types, 'shape'); return; }
+
+      // Prefer keeping the current center; otherwise center on the first person on the path who works.
+      const order = [ids.indexOf(this.focus), ids.length - 1, 0, ...ids.keys()].filter((i, k, a) => i >= 0 && a.indexOf(i) === k);
+      let center = null, plan = null;
+      for (const i of order) { plan = this.pathPlan(ids, famIds, types, i); if (plan) { center = ids[i]; break; } }
+      // A path that crosses from a husband to his wife can often be shown from one of their
+      // children: his family on one side, hers on the other.
+      for (let i = 0; !plan && i < types.length; i++) {
+        if (types[i] !== 'spouse') continue;
+        const fam = this.families[famIds[i]];
+        for (const k of fam ? fam.children : []) {
+          await this.load(k, 1, 1, null, true);
+          if (!this.people[k]) continue;
+          const ids2 = [...ids.slice(0, i + 1), k, ...ids.slice(i + 1)];
+          const fams2 = [...famIds.slice(0, i), fam.id, fam.id, ...famIds.slice(i + 1)];
+          const types2 = [...types.slice(0, i), 'down', 'up', ...types.slice(i + 1)];
+          plan = this.pathPlan(ids2, fams2, types2, i + 1);
+          if (plan) { center = k; break; }
+        }
+      }
+      if (!plan) { this.enterPathView(ids, types, 'shape'); return; }
+
+      // Try it out of sight first: only a layout that shows the whole path is kept.
+      const s = this.settings;
+      if (center !== this.focus) await this.load(center, s.up, s.down);
+      const saved = { focus: this.focus, sibs: new Set(this.expandedSibs), down: new Set(this.expandedDown), coll: new Set(this.collapsedDown), up: new Set(this.pathUp), sp: new Map(this.spouseMode), fs: this.focusSibs };
+      const moved = center !== this.focus;
+      if (moved) { this.focus = center; this.expandedDown.clear(); this.collapsedDown.clear(); this.expandedSibs.clear(); this.pathUp.clear(); this.focusSibs = null; }
+      plan.up.forEach(({ id, gen }) => { if (s.up - gen <= 0) this.pathUp.add(id); });
+      plan.sibs.forEach((id) => this.expandedSibs.add(id));
+      if (plan.focusSibs) this.focusSibs = true;
+      plan.down.forEach((id) => { this.expandedDown.add(id); this.collapsedDown.delete(id); });
+      plan.spouseAll.forEach((id) => this.spouseMode.set(id, 'all'));
+      this.layout();
+      if (!shownNow()) {
+        // Something on the way couldn't be drawn (lines that would cross, say): put everything back.
+        this.focus = saved.focus; this.expandedSibs = saved.sibs; this.expandedDown = saved.down; this.collapsedDown = saved.coll;
+        this.pathUp = saved.up; this.spouseMode = saved.sp; this.focusSibs = saved.fs;
+        this.layout();
+        this.enterPathView(ids, types, 'shape');
+        return;
+      }
+      if (moved) {
+        if (!this.cfg.demo && !this.cfg.embed) history.pushState({ ftv: center }, '', withParams(this.cfg.chartUrl, { xref: center }));
+        const p = this.people[center];
+        if (!this.cfg.demo && !this.cfg.embed && p) document.title = p.name + ' – ' + (this.cfg.treeTitle || 'webtrees');
+      }
+      this.render(true);
+    }
+
+    // The path on its own: each step up or down moves one row, each step across moves along
+    // the row, so it reads like webtrees' relationship chart, with the same cards.
+    enterPathView(ids, types, why) {
+      if (!this.pathView) this.pathView = { saved: { ...this.view } };
+      this.pathView.why = why;
+      this.pathView.ids = ids;
+      this.pathView.types = types;
+      this.root.classList.add('ftv-pathview');
+      this.layout();
+      this.render(true);
+    }
+
+    leavePathView(redraw = true) {
+      if (!this.pathView) return;
+      const v = this.pathView.saved;
+      this.pathView = null;
+      this.root.classList.remove('ftv-pathview');
+      if (!redraw) return;
+      this.layout();
+      this.render(true);
+      this.animateTo(v.x, v.y, v.k);
+    }
+
+    layoutPathView() {
+      const { ids, types } = this.pathView;
+      const half = (W + SG) / 2;
+      let x = 0, row = 0;
+      ids.forEach((id, i) => {
+        if (i > 0) {
+          const t = types[i - 1];
+          if (t === 'up') { row--; x += half; }
+          else if (t === 'down') { row++; x += half; }
+          else if (t === 'spouse') x += W + 2 * HG;
+          else x += W + SG;
+        }
+        this.addCard(id, x, rowY(row));
+      });
     }
 
     // Glide (and zoom out if needed) so the whole path is in view, below the banner.
@@ -1797,15 +1964,20 @@
       const t = this.t;
       this.relBar.innerHTML =
         `<span class="ftv-relbar-icon">${ICON.relate}</span>` +
-        `<span class="ftv-relbar-text">${esc(data.sentence)}</span>` +
+        `<span class="ftv-relbar-text">${esc(data.sentence)}` +
+          (this.pathView ? `<small class="ftv-relbar-note">${esc(this.pathView.why === 'long' ? t.pathLong || 'This path is too long to open in the tree, so it’s shown on its own.' : t.pathShape || 'This path runs through another family’s line, which the tree can’t open from here, so it’s shown on its own.')}</small>` : '') + `</span>` +
+        (this.pathView ? `<button type="button" class="ftv-relbar-back">${esc(t.backToTree || 'Back to the tree')}</button>` : '') +
         (data.chartUrl ? `<a class="ftv-relbar-link" href="${esc(data.chartUrl)}">${esc(t.relChart || 'Relationship chart')}</a>` : '') +
         `<button type="button" class="ftv-relbar-close" aria-label="${esc(t.close || 'Close')}">${ICON.close}</button>`;
       this.relBar.querySelector('.ftv-relbar-close').addEventListener('click', () => this.clearRel());
+      const back = this.relBar.querySelector('.ftv-relbar-back');
+      if (back) back.addEventListener('click', () => this.clearRel());
       this.relBar.classList.add('on');
     }
 
     clearRel() {
       this.relPath = null;
+      this.leavePathView();
       clearTimeout(this._relT);
       this.root.classList.remove('ftv-relating');
       this.relBar.classList.remove('on');
@@ -1989,6 +2161,8 @@
       this.layer.querySelectorAll('.ftv-genmore').forEach((b) => b.remove());
       this.genInfo = null;
       if (this.isTimeline && this.isTimeline()) return;
+      // The path view isn't arranged around one person, so its rows have no generation names.
+      if (this.pathView) { this.root.classList.remove('ftv-has-rail'); return; }
       const info = this.generationRows();
       if (!info) return;
       this.genInfo = info;

@@ -6,6 +6,8 @@
 //        php testuser.php link XREF STEPS — links "member" to a person, with “Restrict to immediate family” at STEPS (0 = off)
 //        php testuser.php resn TAG|@XREF LEVEL — adds a privacy restriction by fact type (TAG) or for one record (@XREF)
 //        php testuser.php resnclear — removes the restrictions added by “resn”
+//        php testuser.php hostile on|off — puts markup and quotes into one person's name, occupation and
+//                                           birthplace (I8), or puts the record back
 $d  = new PDO('sqlite:/home/claude/site/webtrees/data/webtrees.sqlite');
 $id = $d->query("select gedcom_id from wt_gedcom where gedcom_name='family'")->fetchColumn();
 if ($argv[1] === 'member') {
@@ -50,4 +52,24 @@ if ($argv[1] === 'resn') {
 if ($argv[1] === 'resnclear') {
     $d->prepare("delete from wt_default_resn where comment='mbl-audit'")->execute();
     echo "audit restrictions removed\n";
+}
+if ($argv[1] === 'hostile') {
+    $keep = sys_get_temp_dir() . '/mbl-hostile-I8.ged';
+    $get  = $d->prepare("select i_gedcom from wt_individuals where i_id='I8' and i_file=?");
+    $set  = $d->prepare("update wt_individuals set i_gedcom=? where i_id='I8' and i_file=?");
+    if ($argv[2] === 'on') {
+        $get->execute([$id]);
+        $g = $get->fetchColumn();
+        if (!is_file($keep)) file_put_contents($keep, $g);
+        $g = file_get_contents($keep);
+        $g = str_replace('1 NAME Frederick Otto /Halvorsen/', '1 NAME Frederick "Fred<img src=x onerror=window.__mblXss=1>" O\'Neill /Halvorsen/', $g);
+        $g = str_replace('1 OCCU Fisherman', '1 OCCU <script>window.__mblXss=2</script>Fish & "Chips" O\'Brien', $g);
+        $g = str_replace('2 PLAC Bergen, Norway', '2 PLAC St. John\'s <b onmouseover=window.__mblXss=3>Harbour</b>, Norway', $g);
+        $set->execute([$g, $id]);
+        echo "hostile text on\n";
+    } elseif (is_file($keep)) {
+        $set->execute([file_get_contents($keep), $id]);
+        unlink($keep);
+        echo "hostile text off\n";
+    }
 }

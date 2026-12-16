@@ -109,9 +109,11 @@ Pick any two people and the tree tells you how they're related, in webtrees' own
 
 While you drag, a see-through copy of the card moves with your pointer (or finger), tied to the original by a dashed line, with a small tag: **Relationship to…** Over another person, that card lights up and the tag already shows the answer, for example *Frederick Otto Halvorsen — grandfather*, meaning Frederick is the grandfather of the person you're holding. Let go to see the full answer; press **Esc** (or let go over empty space) to cancel.
 
-When you let go, a banner appears at the top with the answer. The cards and lines connecting the two people light up, and the tree moves so the whole connection is in view. After a few seconds the rest of the tree comes back into view, while the connection stays highlighted. To clear it, tap **×**, tap any empty space, or press **Esc**. The banner also links to webtrees' detailed relationship chart.
+When you let go, a banner appears at the top with the answer. The cards and lines connecting the two people light up, and the tree moves so the whole connection is in view. If part of the connection isn't on the tree yet, the tree opens just the branches it runs through (a line of ancestors, one person's brothers and sisters, the children leading down to someone). When it can be shown better from someone else, the tree re-centers there, for example on a child of a husband and wife whose two families the connection joins. After a few seconds the rest of the tree comes back into view, while the connection stays highlighted. To clear it, tap **×**, tap any empty space, or press **Esc**. The banner also links to webtrees' detailed relationship chart.
 
-**Relationship to me:** when you're signed in and linked to your own record, every profile shows how that person is related to you, with a **Show on tree** link that lights up the connection.
+Some connections can't be opened in a tree centered on one person, such as one that runs through an in-law's own family or through someone's second set of parents, and very long ones (more than 8 steps) would spread across the whole screen. These are shown on their own instead: just the people on the path, each step up or down a row, like webtrees' relationship chart but with the same cards. **Back to the tree** (or **×**) returns to the tree exactly as it was.
+
+**Relationship to me:** when you're signed in and linked to your own record, every profile shows how that person is related to you, with a **Show on tree** link that draws the whole connection, opening the tree as needed, the same way as above.
 
 Without Ctrl, ⌘ or the long press, a drag always just moves the tree.
 

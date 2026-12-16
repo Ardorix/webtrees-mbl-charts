@@ -2,6 +2,12 @@
 
 All releases of MBL Charts (called MBL Extensions before 0.13.0). Versions before 1.0.0 are pre-releases.
 
+## 0.23.0 — in progress
+
+- **Show on tree draws the whole connection.** It used to light up only the people already on the tree, so a distant relative's link to you could stop after a card or two. Now the tree opens just the branches the path runs through (a line of ancestors, one person's brothers and sisters, the children leading down), re-centering only when the path can be shown better from someone else, and the view glides and zooms so it all fits under the banner. The same applies to Ctrl/⌘-drag and long-press relationships.
+- A connection the tree can't open from one center (through an in-law's own family, or someone's second set of parents), or one longer than 8 steps, is shown on its own: just the people on the path, laid out like webtrees' relationship chart with MBL cards. **Back to the tree** puts the tree back exactly as it was.
+- Fixed: names, places, dates and facts with an apostrophe, ampersand or quotes showed HTML codes in some places, such as *O&amp;#039;Rourke* in the relationship banner. A new test puts markup and quotes into a person's name, occupation and birthplace and checks they show as plain text everywhere and never run.
+
 ## 0.22.1 — First public release
 
 - MBL Charts now lives at **[github.com/Ardorix/webtrees-mbl-charts](https://github.com/Ardorix/webtrees-mbl-charts)**. The Control panel's update check and support link point there.
