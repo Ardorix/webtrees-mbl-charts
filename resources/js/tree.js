@@ -1591,7 +1591,7 @@
       // Spouses button. Hidden → show them; one of several → show all; all → back.
       // On an ancestor there is no room for other marriages, so the button
       // centers the tree on them with all their spouses shown.
-      const spState = n.anc ? (n.fams > 1 ? 'anc' : '') : n.spMode === 'none' ? (n.fams > 0 ? 'hidden' : '') : n.fams > 1 ? n.spMode : (n.spMode && this.settings.spouses === 'none' && n.fams > 0 && n.id !== this.focus ? 'shown' : '');
+      const spState = n.anc ? (n.fams > 1 ? 'anc' : '') : n.spMode === 'none' ? (n.fams > 0 ? 'hidden' : '') : n.fams > 1 ? n.spMode : (n.spMode && this.settings.spouses === 'none' && n.fams > 0 ? 'shown' : '');
       if (spState) {
         const opens = spState === 'anc' || spState === 'hidden' || spState === 'one';
         const lbl = spState === 'anc' ? (t.allSpouses || 'Show all spouses') + ' · ' + (t.center || 'Center the tree here')
