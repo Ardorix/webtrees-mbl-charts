@@ -29,6 +29,8 @@
   const LAYOUTS = ['family', 'pedigree-right', 'pedigree-left', 'pedigree-up', 'pedigree-down'];
 
   const rowY = (r) => r * ROW;
+  // How many marriages a person has with a spouse who can be shown: what the ⚭ badge counts.
+  const spouseCount = (p) => (p && typeof p.nsp === 'number' ? p.nsp : p ? p.fams.length : 0);
   const GAP_ITEMS = ['birthDate', 'birthPlace', 'deathDate', 'deathPlace', 'parents', 'sources'];
 
   // ---------------------------------------------------------------- helpers
@@ -988,7 +990,7 @@
       const canCollapse = kids.length > 0;
       const kidCount = mode === 'none' && !spouse && p.fams.length > 1 ? (p.kids != null ? p.kids : famsShown.reduce((a, f) => a + f.children.length, 0)) : null;
 
-      return { id, fam, spouse, kids, kidFam, kidCount, w, cx, selfX, selfIsLeft, kidsW, hasMore, canCollapse, nFams: p.fams.length, spMode: mode };
+      return { id, fam, spouse, kids, kidFam, kidCount, w, cx, selfX, selfIsLeft, kidsW, hasMore, canCollapse, nFams: spouseCount(p), spMode: mode };
     }
 
     // A person shown with all their spouses: the first spouse on the left,
@@ -1016,7 +1018,7 @@
       const w = Math.max(cardsW, kidsTotal);
       const selfX = (w - cardsW) / 2 + pi * (W + 2 * HG) + W / 2;
       const hasMore = depth <= 0 || p.fams.some((f) => !F[f]) || groups.some((g) => g.fam.children.some((c) => !P[c]));
-      return { multi: true, id, order, pi, groups, w, cx: w / 2, selfX, cardsW, kidsTotal, hasMore, canCollapse: withKids.length > 0, nFams: p.fams.length };
+      return { multi: true, id, order, pi, groups, w, cx: w / 2, selfX, cardsW, kidsTotal, hasMore, canCollapse: withKids.length > 0, nFams: spouseCount(p) };
     }
 
     placeMulti(u, left, row) {
@@ -1162,9 +1164,9 @@
       const fx = bx - HG - W, mx = bx + HG;
       const child = this.people[b.child];
 
-      if (b.f) this.addCard(b.f, fx, y, { fams: this.people[b.f].fams.length, anc: true });
+      if (b.f) this.addCard(b.f, fx, y, { fams: spouseCount(this.people[b.f]), anc: true });
       else if (b.ghostF) this.addGhost(b.child, 'M', fx, y, child.addFather);
-      if (b.m) this.addCard(b.m, mx, y, { fams: this.people[b.m].fams.length, anc: true });
+      if (b.m) this.addCard(b.m, mx, y, { fams: spouseCount(this.people[b.m]), anc: true });
       else if (b.ghostM) this.addGhost(b.child, 'F', mx, y, child.addMother);
 
       const hasF = b.f || b.ghostF, hasM = b.m || b.ghostM;
@@ -1380,7 +1382,7 @@
           this.addGhost(it.child, it.ghost, c.x, c.y, it.ghost === 'M' ? child.addFather : child.addMother, horiz);
           continue;
         }
-        this.addCard(it.id, c.x, c.y, { w: cw, h: ch, wide: horiz, fams: it.id === this.focus ? 0 : P[it.id].fams.length, anc: true });
+        this.addCard(it.id, c.x, c.y, { w: cw, h: ch, wide: horiz, fams: it.id === this.focus ? 0 : spouseCount(P[it.id]), anc: true });
         it.parents.forEach((pp) => this.links.push(link(c, at(it.g + 1, pp))));
         if (it.fam && it.parents.length) {
           // One label where the child's line meets the parents' line.

@@ -6,6 +6,8 @@
 //        php testuser.php link XREF STEPS — links "member" to a person, with “Restrict to immediate family” at STEPS (0 = off)
 //        php testuser.php resn TAG|@XREF LEVEL — adds a privacy restriction by fact type (TAG) or for one record (@XREF)
 //        php testuser.php resnclear — removes the restrictions added by “resn”
+//        php testuser.php nowife on|off — takes the wife out of family F1 (a father with children and
+//                                          no partner recorded), or puts her back
 //        php testuser.php hostile on|off — puts markup and quotes into one person's name, occupation and
 //                                           birthplace (I8), or puts the record back
 $d  = new PDO('sqlite:/home/claude/site/webtrees/data/webtrees.sqlite');
@@ -71,5 +73,21 @@ if ($argv[1] === 'hostile') {
         $set->execute([file_get_contents($keep), $id]);
         unlink($keep);
         echo "hostile text off\n";
+    }
+}
+if ($argv[1] === 'nowife') {
+    $keep = sys_get_temp_dir() . '/mbl-nowife-F1.ged';
+    $get  = $d->prepare("select f_gedcom from wt_families where f_id='F1' and f_file=?");
+    $set  = $d->prepare("update wt_families set f_gedcom=?, f_wife=? where f_id='F1' and f_file=?");
+    if ($argv[2] === 'on') {
+        $get->execute([$id]);
+        $g = $get->fetchColumn();
+        if (!is_file($keep)) file_put_contents($keep, $g);
+        $set->execute([str_replace("\n1 WIFE @I2@", '', file_get_contents($keep)), '', $id]);
+        echo "F1 has no wife\n";
+    } elseif (is_file($keep)) {
+        $set->execute([file_get_contents($keep), 'I2', $id]);
+        unlink($keep);
+        echo "F1 restored\n";
     }
 }

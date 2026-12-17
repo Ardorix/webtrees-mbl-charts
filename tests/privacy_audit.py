@@ -226,11 +226,15 @@ def denied(label):
 
 def counts(spr):
     """Counts follow webtrees' "Show private relationships" exactly. Dennis (I4, dead, public)
-    has one brother, Stuart, who is living; Harold (I6, dead, public) has three living children.
+    has one brother, Stuart, who is living; Harold (I6, dead, public) has three living children;
+    John Kowal (I31, dead, public) has a living wife.
     With the setting off, living people must not show up even as a number; with it on, webtrees
     lists them as Private, so the counts include them (the control)."""
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-    want = {('I4', 'sibs'): 1 if spr else 0, ('I6', 'kids'): 3 if spr else 0}
+    want = {('I4', 'sibs'): 1 if spr else 0, ('I6', 'kids'): 3 if spr else 0,
+            # John Kowal (I31, dead, public) is married to Ellen (living): his ⚭ count includes her
+            # only when webtrees itself would show that marriage.
+            ('I31', 'nsp'): 1 if spr else 0}
     if spr:
         want[('I5', 'sibs')] = 1   # Stuart himself is Private, and his count is what webtrees' family page shows
     found = []

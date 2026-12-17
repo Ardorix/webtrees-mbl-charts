@@ -4,6 +4,7 @@ All releases of MBL Charts (called MBL Extensions before 0.13.0). Versions befor
 
 ## 0.23.0 — in progress
 
+- Fixed: a person whose family has children but no partner recorded showed a **⚭ 1** badge with no one to open. The rings now count only marriages with a spouse you're allowed to see, following the same privacy rule as webtrees' own family pages, and the privacy audit checks that count too.
 - Fixed: with spouses hidden, opening the **center person's** spouse with the ⚭ badge left no way to close it again; the badge now turns into **⚭ −** as on every other card.
 - **Research gaps: choose what counts.** With Research gaps on, **⚙** shows six chips (Birth date, Birth place, Death date, Death place, Parents, Sources) under **Count as a gap**, with **All** and **None**. Only the items switched on count toward each card's number and color, the profile panel's list and the timeline. Switch Sources off if your tree has few citations, or tap None and one item to hunt for just that. The choice is remembered in the browser.
 - **Show on tree draws the whole connection.** It used to light up only the people already on the tree, so a distant relative's link to you could stop after a card or two. Now the tree opens just the branches the path runs through (a line of ancestors, one person's brothers and sisters, the children leading down), re-centering only when the path can be shown better from someone else, and the view glides and zooms so it all fits under the banner. The same applies to Ctrl/⌘-drag and long-press relationships.

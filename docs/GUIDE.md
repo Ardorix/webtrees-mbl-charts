@@ -63,7 +63,7 @@ Small buttons on some cards:
 
 | Button | Meaning |
 |---|---|
-| **⚭ 1** / **⚭ 2** / **⚭ −** | The gold rings always mean marriages, on this badge, on marriage labels and on children chips. With spouses off, **⚭ 1** or **⚭ 2** shows this person's spouse(s). With spouses on, **⚭ −** folds away this person's extra marriages (keeping the earliest) and **⚭ 2** brings them back. The number is how many marriages. On an ancestor, **⚭ 2** centers the tree on them with all their spouses shown. |
+| **⚭ 1** / **⚭ 2** / **⚭ −** | The gold rings always mean marriages, on this badge, on marriage labels and on children chips. With spouses off, **⚭ 1** or **⚭ 2** shows this person's spouse(s). With spouses on, **⚭ −** folds away this person's extra marriages (keeping the earliest) and **⚭ 2** brings them back. The number is how many marriages with a spouse you can see: someone whose only family has children but no partner recorded gets no rings at all, and a spouse your privacy settings hide isn't counted. On an ancestor, **⚭ 2** centers the tree on them with all their spouses shown. |
 | **↑ 2** (or **↑ Adopted**) | This person has more than one set of parents: switch between them |
 | **People icon with a number** (👥 2) / **people icon with −** | Show or hide brothers and sisters, on an ancestor or on the person in the center. The people icon always means brothers and sisters. |
 

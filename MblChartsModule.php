@@ -66,7 +66,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
     use ModuleChartTrait;
     use ModuleTabTrait;
 
-    public const VERSION = '0.23.0-rc3';
+    public const VERSION = '0.23.0-rc4';
 
     // Names people see. “MBL” are the initials of the author’s father, in whose memory this is made.
     private const BRAND      = 'MBL Charts';
@@ -573,6 +573,9 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
                                 : (($pf = $individual->childFamilies()->first()) instanceof Family ? $pf->xref() : null),
             'famcType' => $show && $individual->childFamilies()->count() > 1 ? $this->parentLinks($individual) : (object) [],
             'fams'     => $individual->spouseFamilies()->map(static fn (Family $f): string => $f->xref())->values()->all(),
+            // Marriages with a spouse this visitor may see. A family with only children in it
+            // (no partner recorded, or one the privacy settings hide) is not a marriage to show.
+            'nsp'      => $show ? $individual->spouseFamilies()->filter(static fn (Family $f): bool => $f->spouse($individual) instanceof Individual)->count() : 0,
             'kids'     => $individual->spouseFamilies()->sum(static fn (Family $f): int => $f->children()->count()),
             // Brothers and sisters in the same family the chart uses, so the count is known
             // even before that family itself has been loaded. webtrees' own children() applies
