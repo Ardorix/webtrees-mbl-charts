@@ -106,6 +106,16 @@
   color: var(--ftv-muted);
   font-size: 18px;
 }
+/* Me: your picture in your color and “Me”. It changes the center, so it never glows itself. */
+.ftv .ftv-me { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; height: 42px; margin: 0; padding: 0 14px 0 0; border: 0; border-radius: 21px;
+  background: var(--ftv-bar); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: var(--ftv-shadow);
+  color: var(--ftv-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ftv .ftv-me:hover { background: var(--ftv-accent-soft); }
+.ftv-me-pic { display: block; width: 34px; height: 34px; margin: 4px; border-radius: 50%; overflow: hidden; flex: 0 0 auto; box-shadow: 0 0 0 2px var(--ftv-u); }
+.ftv-me-pic.ftv-m { box-shadow: 0 0 0 2px var(--ftv-m); }
+.ftv-me-pic.ftv-f { box-shadow: 0 0 0 2px var(--ftv-f); }
+.ftv-me-pic img, .ftv-me-pic .ftv-sil { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ftv-me-pic .ftv-initials { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 13px; }
 .ftv-search-input {
   flex: 1;
   min-width: 0;
@@ -150,6 +160,14 @@
 .ftv-sr b { display: block; font-weight: 600; }
 .ftv-sr small { color: var(--ftv-muted); }
 .ftv-sr-empty { padding: 10px; color: var(--ftv-muted); }
+/* The search box's Recent list: a heading with Clear, then the people, the center tagged in gold. */
+.ftv-recent-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px 4px; color: var(--ftv-muted); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.ftv .ftv-recent-clear { margin: 0; padding: 2px 0; border: 0; background: none; color: var(--ftv-accent); font: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.ftv .ftv-recent-clear:hover { text-decoration: underline; }
+.ftv-sr-tag { margin-left: auto; align-self: center; padding: 1px 8px; border-radius: 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.ftv-sr-me { background: var(--ftv-accent-soft); color: var(--ftv-accent); }
+.ftv-sr-center { background: rgba(250, 185, 50, .2); color: #a86f00; box-shadow: 0 0 8px 1px rgba(250, 185, 50, .45); }
+.ftv-dark .ftv-sr-center { color: #f2c048; }
 .ftv-sr-photo, .ftv-rel-photo {
   flex: 0 0 auto;
   width: 36px;
@@ -265,6 +283,12 @@
   border-width: 2px;
   border-top-width: 4px;
 }
+/* The center person glows like the sun: a soft gold halo behind the card, its own layer so it
+   sits with the Research gaps outline and never covers a neighbour's text. Not printed. */
+.ftv-card.ftv-focus::after { content: ''; position: absolute; inset: -2px; z-index: -1; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(242, 170, 40, .45), 0 0 16px 6px rgba(250, 185, 50, .7), 0 0 44px 20px rgba(250, 175, 45, .36), 0 0 86px 40px rgba(255, 195, 80, .16); }
+@media print { .ftv-card.ftv-focus::after { display: none; } }
+.ftv-printing .ftv-card.ftv-focus::after { display: none; }
 .ftv-card.ftv-enter, .ftv-card.ftv-leave { opacity: 0; }
 
 .ftv-photo {
@@ -1064,6 +1088,7 @@
 .ftv-narrow.ftv-searching .ftv-search-close { display: inline-flex !important; align-items: center; justify-content: center; flex: 0 0 34px; height: 34px; border: 0; border-radius: 17px; background: transparent; color: var(--ftv-muted); cursor: pointer; }
 .ftv-search-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .ftv-narrow.ftv-searching .ftv-tools { visibility: hidden; }
+.ftv-narrow.ftv-searching .ftv-me { visibility: hidden; }
 .ftv-narrow.ftv-searching .ftv-search-list { left: 0; right: 0; }
 .ftv-toolmenu { position: absolute; z-index: 30; top: 58px; right: 10px; min-width: 210px; padding: 6px; border-radius: 14px; background: var(--ftv-card); border: 1px solid var(--ftv-border); box-shadow: var(--ftv-shadow); display: flex; flex-direction: column; }
 .ftv-toolmenu[hidden] { display: none; }

@@ -31,6 +31,7 @@
   const rowY = (r) => r * ROW;
   // How many marriages a person has with a spouse who can be shown: what the ⚭ badge counts.
   const spouseCount = (p) => (p && typeof p.nsp === 'number' ? p.nsp : p ? p.fams.length : 0);
+  const RECENT_MAX = 8;   // people kept in the search box's Recent list
   const GAP_ITEMS = ['birthDate', 'birthPlace', 'deathDate', 'deathPlace', 'parents', 'sources'];
 
   // ---------------------------------------------------------------- helpers
@@ -57,7 +58,7 @@
   const RINGS = '<svg class="ftv-ring" viewBox="0 0 24 16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.6"/><circle cx="15.5" cy="8.5" r="5.6"/></svg>';
 
   const ICON = {
-    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m21 21-5.6-5.6"/></svg>',
     plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
     minus: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
     fit: '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
@@ -286,6 +287,14 @@
       // whole bar, with a close button, so you can see what you type.
       const closeSearch = el('button', 'ftv-search-close', { type: 'button', title: t.close || 'Close', 'aria-label': t.close || 'Close', html: ICON.close });
       search.append(this.searchInput, this.searchList, closeSearch);
+      // Me: center on your own record (or, for visitors, the tree's starting person).
+      this.homeId = this.cfg.me || this.cfg.start || '';
+      if (!this.cfg.embed && this.homeId) {
+        this.meBtn = el('button', 'ftv-me', { type: 'button' });
+        this.meBtn.addEventListener('click', () => { this.closeSearch(); this.setFocus(this.homeId); });
+        bar.append(this.meBtn);
+        this.updateMe();
+      }
       if (!this.cfg.embed) bar.append(search);
       this.closeSearch = () => {
         this.root.classList.remove('ftv-searching');
@@ -326,7 +335,8 @@
         this.lineSwitch = ls;
         this.applyLineSwitch();
       }
-      btn('home', t.home || 'Home', () => this.setFocus(this.cfg.root));
+      // ⌖ brings the center person back into view; it doesn't change who's in the center.
+      this.showCenterBtn = btn('home', t.showCenter || 'Show the center person', () => { if (this.isTimeline()) this.tlFit(true); else this.centerOnFocus(true); });
       btn('fit', t.fit || 'Fit', () => (this.isTimeline() ? this.tlFit(true) : this.fit(true)));
       btn('minus', t.zoomOut || 'Zoom out', () => (this.isTimeline() ? this.tlZoom(1 / 1.3) : this.zoomBy(1 / 1.25)), 'ftv-hide-sm');
       btn('plus', t.zoomIn || 'Zoom in', () => (this.isTimeline() ? this.tlZoom(1.3) : this.zoomBy(1.25)), 'ftv-hide-sm');
@@ -396,7 +406,10 @@
       // Search behavior
       const run = debounce(() => this.search(this.searchInput.value), 220);
       this.searchInput.addEventListener('input', run);
-      this.searchInput.addEventListener('focus', () => { if (this.searchList.childElementCount) this.searchList.classList.add('open'); });
+      this.searchInput.addEventListener('focus', () => {
+        if (!this.searchInput.value.trim()) this.showRecent();
+        else if (this.searchList.childElementCount) this.searchList.classList.add('open');
+      });
       document.addEventListener('pointerdown', (e) => {
         if (!search.contains(e.target)) this.searchList.classList.remove('open');
         if (!this.toolMenu.hidden && !this.toolMenu.contains(e.target) && !this.moreBtn.contains(e.target)) this.toolMenu.hidden = true;
@@ -732,6 +745,85 @@
       }
       const p = this.people[xref];
       if (!this.cfg.demo && !this.cfg.embed && p) document.title = p.name + ' – ' + (this.cfg.treeTitle || 'webtrees');
+      this.focusChanged();
+    }
+
+    // After the center changes: remember it, and name them on the ⌖ button.
+    focusChanged() {
+      const p = this.people[this.focus], t = this.t;
+      if (this.showCenterBtn && p) {
+        const tip = (t.showCenterN || 'Show the center person (%s)').replace('%s', p.name);
+        this.showCenterBtn.title = tip;
+        this.showCenterBtn.setAttribute('aria-label', tip);
+      }
+      if (this.cfg.embed || this.cfg.demo) return;
+      const list = [this.focus, ...this.recent().filter((id) => id !== this.focus)].slice(0, RECENT_MAX);
+      try { localStorage.setItem(this.recentKey(), JSON.stringify(list)); } catch (e) { /* private mode */ }
+      this.updateMe();
+    }
+
+    // Recently centered people, newest first: record IDs only, so names and pictures are
+    // fetched fresh each time and follow the privacy settings of whoever is looking.
+    recentKey() { return 'ftv-recent:' + (this.cfg.tree || ''); }
+    recent() {
+      try {
+        const v = JSON.parse(localStorage.getItem(this.recentKey()) || '[]');
+        return Array.isArray(v) ? v.filter((id) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,20}$/.test(id)) : [];
+      } catch (e) { return []; }
+    }
+
+    async showRecent() {
+      const ids = this.recent();
+      const list = this.searchList, t = this.t;
+      if (!ids.length) { list.classList.remove('open'); list.innerHTML = ''; return; }
+      await Promise.all(ids.filter((id) => !this.people[id]).map((id) => this.load(id, 0, 0).catch(() => {})));
+      if (this.searchInput.value.trim()) return;   // they started typing meanwhile
+      // Someone this visitor may not see is left out, not listed as “Private”.
+      const shown = ids.filter((id) => this.people[id] && !this.people[id].private);
+      list.innerHTML = '';
+      if (!shown.length) { list.classList.remove('open'); return; }
+      const head = el('div', 'ftv-recent-head');
+      head.append(el('span', '', { text: t.recent || 'Recent' }));
+      const clear = el('button', 'ftv-recent-clear', { type: 'button', text: t.clear || 'Clear' });
+      clear.addEventListener('click', (e) => {
+        e.stopPropagation();
+        try { localStorage.removeItem(this.recentKey()); } catch (er) { /* ignore */ }
+        list.innerHTML = ''; list.classList.remove('open');
+        this.searchInput.focus();
+      });
+      head.append(clear);
+      list.append(head);
+      shown.forEach((id) => {
+        const p = this.people[id];
+        const item = el('button', 'ftv-sr', { type: 'button', role: 'option' });
+        const tag = id === this.focus ? `<span class="ftv-sr-tag ftv-sr-center">${esc(t.centerTag || 'Center')}</span>`
+          : id === this.cfg.me ? `<span class="ftv-sr-tag ftv-sr-me">${esc(t.me || 'Me')}</span>` : '';
+        item.innerHTML = `${this.showPhotos ? `<span class="ftv-sr-photo ftv-${p.sex === 'M' ? 'm' : p.sex === 'F' ? 'f' : 'u'}">${this.avatar(p)}</span>` : ''}<span><b>${esc(p.name)}</b><small>${esc(p.lifespan || '')}${p.birth && p.birth.short ? ' · ' + esc(p.birth.short) : ''}</small></span>${tag}`;
+        item.addEventListener('click', () => {
+          list.classList.remove('open');
+          this.root.classList.remove('ftv-searching');
+          this.searchInput.blur();
+          this.setFocus(id);
+        });
+        list.append(item);
+      });
+      list.classList.add('open');
+    }
+
+    // The Me button: your picture in your color, with “Me” (or “Start” for visitors).
+    async updateMe() {
+      if (!this.meBtn) return;
+      const t = this.t, id = this.homeId;
+      if (!this.people[id]) { try { await this.load(id, 0, 0); } catch (e) { /* shown without a picture */ } }
+      const p = this.people[id];
+      const sx = p ? (p.sex === 'M' ? 'm' : p.sex === 'F' ? 'f' : 'u') : 'u';
+      const mine = !!this.cfg.me;
+      const label = mine ? t.me || 'Me' : t.start || 'Start';
+      const tip = p ? (mine ? t.centerOnMe || 'Center on me (%s)' : t.centerOnStart || 'Center on the tree’s starting person (%s)').replace('%s', p.name) : label;
+      this.meBtn.className = 'ftv-me ftv-' + sx;
+      this.meBtn.title = tip;
+      this.meBtn.setAttribute('aria-label', tip);
+      this.meBtn.innerHTML = `<span class="ftv-me-pic ftv-${sx}">${p ? this.avatar(p) : silhouette('')}</span><span class="ftv-me-label">${esc(label)}</span>`;
     }
 
 
@@ -1939,6 +2031,7 @@
         if (!this.cfg.demo && !this.cfg.embed) history.pushState({ ftv: center }, '', withParams(this.cfg.chartUrl, { xref: center }));
         const p = this.people[center];
         if (!this.cfg.demo && !this.cfg.embed && p) document.title = p.name + ' – ' + (this.cfg.treeTitle || 'webtrees');
+        this.focusChanged();
       }
       this.render(true);
     }
@@ -2647,6 +2740,7 @@
     async search(q) {
       q = q.trim();
       const list = this.searchList;
+      if (!q) { this.showRecent(); return; }
       if (q.length < 2) { list.innerHTML = ''; list.classList.remove('open'); return; }
       let results;
       try {

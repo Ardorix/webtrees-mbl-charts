@@ -4,6 +4,11 @@ All releases of MBL Charts (called MBL Extensions before 0.13.0). Versions befor
 
 ## 0.23.0 — in progress
 
+- **Me.** A new button beside the search box, with your picture in your color, centers the tree on your own record. Visitors (and accounts not linked to anyone) see **Start**, which centers on the tree's starting person; when that person is private, there's no button.
+- **Recent people.** Click **Find an individual** before typing to see the people you've recently centered on, newest first (up to 8), with the center and **Me** tagged. **Clear** empties the list. Only record IDs are kept in the browser, so names and pictures follow the privacy settings of whoever is looking, and people they may not see are left out.
+- **The center person glows** gold, like the sun, so it's clear who the tree is arranged around. The glow sits behind the card, works with Research gaps, and isn't printed.
+- **⌖ Show the center person** (was *Go back to the starting person*) now brings the center person's card back into view without changing who's in the center; its tooltip names them.
+- The search icon's handle is a little longer, so it reads more clearly as a magnifying glass.
 - Fixed: a person whose family has children but no partner recorded showed a **⚭ 1** badge with no one to open. The rings now count only marriages with a spouse you're allowed to see, following the same privacy rule as webtrees' own family pages, and the privacy audit checks that count too.
 - Fixed: with spouses hidden, opening the **center person's** spouse with the ⚭ badge left no way to close it again; the badge now turns into **⚭ −** as on every other card.
 - **Research gaps: choose what counts.** With Research gaps on, **⚙** shows six chips (Birth date, Birth place, Death date, Death place, Parents, Sources) under **Count as a gap**, with **All** and **None**. Only the items switched on count toward each card's number and color, the profile panel's list and the timeline. Switch Sources off if your tree has few citations, or tap None and one item to hunt for just that. The choice is remembered in the browser.

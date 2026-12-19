@@ -41,14 +41,22 @@ Open the tree from **Charts → MBL Charts**, or from the **MBL Charts** tab on 
 | Zoom | Scroll wheel or trackpad pinch, or the **+ / −** buttons | Pinch |
 | Zoom in on a spot | Double-click the background | Pinch |
 | See everything | **Fit** button | **⋯ → Show the whole tree** |
-| Go back to the start person | **Home** (target) button | **⋯ → Go back to the starting person** |
+| Center on yourself | **Me** (your picture, left of the search box) | **Me** |
+| Find the center person again | **⌖ Show the center person** | **⋯ → Show the center person** |
 | Find someone | Type in **Find an individual** | Tap **🔍**: the search box opens across the top, with room to see what you type; **✕** closes it |
+| Go back to someone you've visited | Click **Find an individual**: before you type, it lists **Recent** people | The same, after tapping **🔍** |
 | Full screen | **Full screen** button | **⋯ → Full screen** |
 | Hide or show spouses | **Spouses** switch | **⋯ → Spouses: Hidden \| Shown** |
 
 **The Spouses switch.** Next to **Tree | Timeline**, this on/off switch decides whether husbands, wives and partners are shown. **On** (the default), everyone's every marriage is shown, each with its own children, so you can always tell who the other parent was. **Off**, the tree shows only **the family line of the person in the center**: relatives by birth or adoption, with no one who married into the family, not even the center person's own spouse. Every child from every marriage still hangs from their parent, so no one is left out, and adopted children keep their **Adopted** label. Both parents of every ancestor couple stay, since they're both in the line. On a busy tree, a person's ring badge (**⚭ −**) folds away their extra marriages on that card alone, keeping their earliest; **⚭ 2** brings them back.
 
-**On phones** the top bar keeps just three things: **🔍** search, the **Tree | Timeline** switch, and **⋯**. The **⋯** menu holds the other tools, each with its name: **Spouses** (**Hidden** or **Shown**, one tap each), going back to the starting person, showing the whole tree, full screen, research gaps, help and preferences. Tablets and computers show all the buttons, as there's room.
+**The center person** is the one the tree is arranged around: their card glows gold, like the sun, and the generation labels down the side count from them. Tap any card and choose **Center the tree here** to move the center.
+
+**Me** (your picture, beside the search box) centers the tree on you: on the record your webtrees account is linked to. Visitors, and accounts not linked to anyone, see **Start** instead, which centers on the tree's starting person. **⌖ Show the center person** in the toolbar doesn't change who's in the center: it brings their card back into view after you've wandered off.
+
+**Recent people.** Click or tap **Find an individual** and, before you type anything, it lists the people you've recently put in the center, newest first (up to 8), with the current center tagged **Center** and your own record tagged **Me**. Pick one to go back to them, or start typing to search as usual. **Clear** empties the list. It's remembered in this browser, and it only ever shows people you're allowed to see.
+
+**On phones** the top bar keeps **Me**, **🔍** search, the **Tree | Timeline** switch, and **⋯**. The **⋯** menu holds the other tools, each with its name: **Spouses** (**Hidden** or **Shown**, one tap each), showing the center person, showing the whole tree, full screen, research gaps, help and preferences. Tablets and computers show all the buttons, as there's room.
 
 The browser's **Back** button returns to the previous person, and the page address always matches the person in the center, so you can bookmark or share it.
 
@@ -84,7 +92,7 @@ Close it with **×**, the **Esc** key, or (on phones) by swiping it down.
 
 ## The MBL monogram
 
-The small **MBL** square in the bottom-left corner of the tree (beside the years in the Timeline) shows the name **MBL Charts** when you point at it. Tap or click it for a short **About** card: the version, a link to this guide, and the story of the name. MBL are the initials of the author's father, who spent his retirement researching his family; MBL Charts is made in his honor. Printed trees carry a small "Made with MBL Charts" line at the foot of the page.
+The small **MBL** square in the bottom-left corner of the tree (beside the years in the Timeline) shows the name **MBL Charts** when you point at it. Tap or click it for a short **About** card: the version, a link to this guide, and the story of the name. MBL are the initials of the author's father, who spent years traveling and researching his family's history, especially in his retirement; MBL Charts is made in his memory. Printed trees carry a small "Made with MBL Charts" line at the foot of the page.
 
 ## Adding people and events
 

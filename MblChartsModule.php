@@ -66,7 +66,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
     use ModuleChartTrait;
     use ModuleTabTrait;
 
-    public const VERSION = '0.23.0-rc4';
+    public const VERSION = '0.23.0-rc5';
 
     // Names people see. “MBL” are the initials of the author’s father, in whose memory this is made.
     private const BRAND      = 'MBL Charts';
@@ -211,6 +211,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             'british'    => $this->britishEnglish(),
             'version'    => self::VERSION,
             'me'         => $this->myXref($tree),
+            'start'      => $this->startXref($tree),
             'chartUrl'   => route('module', $base + ['action' => 'Chart']),
             'canEdit'    => Auth::isEditor($tree),
             'showPhotos' => $tree->getPreference('SHOW_HIGHLIGHT_IMAGES') === '1',
@@ -919,6 +920,15 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
     /**
      * The signed-in user's own individual record in this tree, if linked.
      */
+    // The person webtrees itself starts charts on for this visitor, if they may see them.
+    private function startXref(Tree $tree): string
+    {
+        // An empty tree gives a placeholder record that doesn't exist: no button then.
+        $start = Registry::individualFactory()->make($tree->significantIndividual(Auth::user())->xref(), $tree);
+
+        return $start instanceof Individual && $start->canShow() ? $start->xref() : '';
+    }
+
     private function myXref(Tree $tree): string
     {
         $user = Auth::user();
@@ -1097,7 +1107,18 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             'zoomIn'      => I18N::translate('Zoom in'),
             'zoomOut'     => I18N::translate('Zoom out'),
             'fit'         => I18N::translate('Show the whole tree'),
-            'home'        => I18N::translate('Go back to the starting person'),
+            'showCenter'  => I18N::translate('Show the center person'),
+            /* I18N: %s is a person’s name */
+            'showCenterN' => I18N::translate('Show the center person (%s)', '%s'),
+            'me'          => I18N::translate('Me'),
+            'start'       => I18N::translate('Start'),
+            /* I18N: %s is the visitor’s own name */
+            'centerOnMe'  => I18N::translate('Center on me (%s)', '%s'),
+            /* I18N: %s is a person’s name */
+            'centerOnStart' => I18N::translate('Center on the tree’s starting person (%s)', '%s'),
+            'recent'      => I18N::translate('Recent'),
+            'clear'       => I18N::translate('Clear'),
+            'centerTag'   => I18N::translate('Center'),
             'fullscreen'  => I18N::translate('Full screen'),
             'settings'    => I18N::translate('Preferences'),
             'ancestors'   => I18N::translate('Ancestors'),
