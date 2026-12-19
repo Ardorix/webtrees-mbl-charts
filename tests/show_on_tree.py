@@ -79,6 +79,33 @@ async def main():
         print('already shown:', r)
         assert r['view'] == 'tree' and r['cards'] == cards and r['focus'] == 'I5', 'nothing opens when the path is already there'
 
+        # 6. Down a long line from a great-great-uncle: only the people on the path open, with
+        #    chips (+N) and the 👥 count offering the brothers and sisters left out.
+        await pg.evaluate("() => { const f = document.getElementById('ftv')._ftv; Object.assign(f.settings, { spouses: 'none', down: 4 }); f.saveSettings(); f.pathMaxSteps = 8; }")
+        await center(pg, 'I39')
+        r = await pg.evaluate(RELATE, ['I5', 'I39'])
+        print('great-great-uncle:', r)
+        assert r['view'] == 'tree' and not r['missing'] and r['focus'] == 'I39', 'the path opens in the tree'
+        assert r['cards'] <= 11, 'only the path is opened, not every brother, sister and cousin'
+        chips = await pg.evaluate("() => [...document.querySelectorAll('.ftv-kidctl')].map((c) => c.textContent.replace(/\\s+/g, ' ').trim())")
+        print('chips:', chips)
+        assert sum(1 for c in chips if c.startswith('+')) >= 2, 'chips offer the children left out'
+        more = await pg.evaluate("() => { const f = document.getElementById('ftv')._ftv; return f.buttons.filter((b) => b.dir === 'sibs' && b.partial).map((b) => [b.id, b.count]); }")
+        print('partly open sibling groups:', more)
+        assert more, 'the 👥 count offers the brothers and sisters left out'
+        # Tapping a +N chip shows the rest of that family.
+        before = r['cards']
+        await pg.evaluate("() => [...document.querySelectorAll('.ftv-kidctl')].find((c) => c.textContent.trim().startsWith('+')).click()"); await pg.wait_for_timeout(1500)
+        after = (await pg.evaluate(STATE))['cards']
+        print('after +N:', after)
+        assert after > before, 'the +N chip shows the rest'
+        # Tapping a partly open 👥 shows the rest of the brothers and sisters.
+        await pg.evaluate("() => { const f = document.getElementById('ftv')._ftv; const b = f.buttons.find((x) => x.dir === 'sibs' && x.partial); f.expand(b); }"); await pg.wait_for_timeout(1500)
+        after2 = (await pg.evaluate(STATE))['cards']
+        print('after 👥:', after2)
+        assert after2 > after, '👥 shows the rest of the brothers and sisters'
+        await pg.evaluate("() => { const f = document.getElementById('ftv')._ftv; f.clearRel(); Object.assign(f.settings, { spouses: 'all', down: 1 }); f.saveSettings(); }")
+
         print('errors', errs)
         assert not errs, 'no script errors'
         await b.close()

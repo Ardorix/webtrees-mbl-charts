@@ -1056,6 +1056,11 @@
 .ftv-rail-item small { display: block; font-size: 11.5px; color: var(--ftv-muted); }
 .ftv-rail-me b { color: var(--ftv-accent); }
 .ftv-rail-item i { display: none; font-style: normal; font-size: 12px; font-weight: 600; color: var(--ftv-text); }
+/* Zoomed far out: just “2 down” (and “Same generation” for the center's row), or nothing at all. */
+.ftv-rail-tight .ftv-rail-item b { display: none; }
+.ftv-rail-tight .ftv-rail-me b { display: block; }
+.ftv-rail-tight .ftv-rail-me small { display: none; }
+.ftv-rail-none .ftv-rail-item { visibility: hidden; }
 .ftv-genmore.ftv-late { animation: ftv-in .3s .35s both; }
 .ftv-rail.ftv-rail-top { right: 0; bottom: auto; width: auto; height: 46px; border-right: 0; border-bottom: 1px solid var(--ftv-border); }
 .ftv-rail-top .ftv-rail-item { top: 7px; width: 170px; padding: 0 6px; text-align: center; }

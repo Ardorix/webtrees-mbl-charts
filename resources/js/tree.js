@@ -170,6 +170,8 @@
       this.spouseMode = new Map();     // per person: 'all' | 'one' | 'none' (overrides the ⚙ setting)
       this.expandedSibs = new Set();   // ancestors whose brothers and sisters are shown
       this.pathUp = new Set();         // people whose parents are shown because a relationship path runs through them
+      this.pathKids = new Map();       // parent → the one child a relationship path runs down through (the others stay folded)
+      this.pathSibs = new Map();       // person → the one brother or sister a relationship path runs across to
       this.pathView = null;            // { ids, types, why, saved } while a relationship path is shown on its own
       this.pathMaxSteps = 8;           // longer relationship paths are shown on their own, not opened in the tree
       this.cards = new Map();
@@ -582,7 +584,7 @@
             this.centerOnFocus(false, true);
             return;
           }
-          this.expandedUp.clear(); this.expandedDown.clear(); this.collapsedDown.clear(); this.pathUp.clear();
+          this.expandedUp.clear(); this.expandedDown.clear(); this.collapsedDown.clear(); this.pathUp.clear(); this.pathKids.clear(); this.pathSibs.clear();
           if (k === 'siblings') this.focusSibs = null;
           this.setFocus(this.focus, false);
         });
@@ -730,7 +732,7 @@
       const changed = this.focus !== xref;
       this.focus = xref;
       if (this.pathView) { this.pathView = null; this.root.classList.remove('ftv-pathview'); }
-      if (changed) { this.expandedDown.clear(); this.collapsedDown.clear(); this.expandedSibs.clear(); this.pathUp.clear(); this.focusSibs = null; }
+      if (changed) { this.expandedDown.clear(); this.collapsedDown.clear(); this.expandedSibs.clear(); this.pathUp.clear(); this.pathKids.clear(); this.pathSibs.clear(); this.focusSibs = null; }
       this.layout();
       this.render(!first);
       const n = this.nodeFor(xref);
@@ -1021,6 +1023,9 @@
       const showSibs = this.focusSibs != null ? this.focusSibs : s.siblings;
       let rowIds = [this.focus];
       if (parentFam && showSibs) rowIds = parentFam.children.filter((c) => P[c]);
+      // Opened only for a relationship path: just the one brother or sister on it.
+      const pathSib = this.pathSibs.get(this.focus);
+      if (pathSib && showSibs) rowIds = rowIds.filter((c) => c === this.focus || c === pathSib);
       if (!rowIds.includes(this.focus)) rowIds = [this.focus];
 
       const units = rowIds.map((id) => this.unit(id, id === this.focus ? s.down : 0));
@@ -1039,10 +1044,12 @@
 
       const nSibs = parentFam ? parentFam.children.filter((c) => c !== this.focus).length : 0;
       if (nSibs > 0) {
-        const open = rowIds.length > 1;
+        // Partly open (a path showed one of them): the button offers the rest, with how many.
+        const partial = rowIds.length > 1 && rowIds.length - 1 < nSibs;
+        const open = rowIds.length > 1 && !partial;
         // The center person's card is centered on x = 0. The button always sits just above
         // the card's top-left corner, clear of a spouse on either side, so it never moves.
-        this.buttons.push({ dir: 'sibs', focusRow: true, id: this.focus, open, count: nSibs, x: -W / 2 + 14, y: -16 });
+        this.buttons.push({ dir: 'sibs', focusRow: true, id: this.focus, open, count: partial ? nSibs - (rowIds.length - 1) : nSibs, partial, x: -W / 2 + 14, y: -16 });
       }
 
       // Above row 0: the parents and their ancestors.
@@ -1091,10 +1098,13 @@
       const P = this.people;
       const p = P[id];
       if (this.expandedDown.has(id) && !focusOnly) depth = Math.max(depth, 2);
+      // A relationship path runs down through one child: show just that child.
+      const pathKid = !focusOnly && !this.expandedDown.has(id) && depth <= 0 ? this.pathKids.get(id) : null;
+      if (pathKid) depth = 1;
       if (this.collapsedDown.has(id) || focusOnly) depth = 0;
 
       const mode = this.spouseModeFor(id);
-      if (mode === 'all' && p.fams.filter((f) => this.families[f]).length > 1) return this.multiUnit(id, depth);
+      if (mode === 'all' && p.fams.filter((f) => this.families[f]).length > 1) return this.multiUnit(id, depth, depth > 0 ? pathKid : null);
 
       const fam = this.famFor(id);
       const spouseId = fam ? (fam.husb === id ? fam.wife : fam.husb) : null;
@@ -1105,8 +1115,10 @@
       const famsShown = mode === 'none' && !spouse ? p.fams.map((f) => this.families[f]).filter(Boolean) : fam ? [fam] : [];
       const kidFam = {};
       const kidsIds = [];
-      if (depth > 0) famsShown.forEach((f) => f.children.filter((c) => P[c] && !(c in kidFam)).forEach((c) => { kidFam[c] = f; kidsIds.push(c); }));
+      if (depth > 0) famsShown.forEach((f) => f.children.filter((c) => P[c] && !(c in kidFam) && (!pathKid || c === pathKid)).forEach((c) => { kidFam[c] = f; kidsIds.push(c); }));
       const kids = kidsIds.map((c) => this.unit(c, depth - 1));
+      const allKids = famsShown.reduce((a, f) => a + f.children.length, 0);
+      const more = pathKid && this.collapsedDown.has(id) === false ? Math.max(0, allKids - kids.length) : 0;
 
       const cardsW = spouse ? 2 * W + 2 * HG : W;
       const kidsW = kids.length ? kids.reduce((a, k) => a + k.w, 0) + SG * (kids.length - 1) : 0;
@@ -1115,22 +1127,23 @@
       const selfIsLeft = spouse ? (fam.husb === id || (fam.wife !== id && p.sex !== 'F')) : true;
       const selfX = spouse ? (selfIsLeft ? cx - HG - W / 2 : cx + HG + W / 2) : cx;
 
-      const hasMore = p.fams.length > 0 && (depth <= 0 || p.fams.some((f) => !this.families[f]) || famsShown.some((f) => f.children.some((c) => !P[c])));
+      const hasMore = p.fams.length > 0 && (depth <= 0 || more > 0 || p.fams.some((f) => !this.families[f]) || famsShown.some((f) => f.children.some((c) => !P[c])));
       const canCollapse = kids.length > 0;
       const kidCount = mode === 'none' && !spouse && p.fams.length > 1 ? (p.kids != null ? p.kids : famsShown.reduce((a, f) => a + f.children.length, 0)) : null;
 
-      return { id, fam, spouse, kids, kidFam, kidCount, w, cx, selfX, selfIsLeft, kidsW, hasMore, canCollapse, nFams: spouseCount(p), spMode: mode };
+      return { id, fam, spouse, kids, kidFam, kidCount, more, w, cx, selfX, selfIsLeft, kidsW, hasMore, canCollapse, nFams: spouseCount(p), spMode: mode };
     }
 
     // A person shown with all their spouses: the first spouse on the left,
     // the others on the right, and each marriage's children below it.
-    multiUnit(id, depth) {
+    multiUnit(id, depth, pathKid) {
       const P = this.people, F = this.families, p = P[id];
       const groups = p.fams.filter((f) => F[f]).map((fid) => {
         const fam = F[fid];
         const sid = fam.husb === id ? fam.wife : fam.husb;
-        const kids = depth > 0 ? fam.children.filter((c) => P[c]).map((c) => this.unit(c, depth - 1)) : [];
-        return { fam, spouse: sid && P[sid] ? sid : null, kids, kidsW: kids.length ? kids.reduce((a, k) => a + k.w, 0) + SG * (kids.length - 1) : 0 };
+        // A relationship path through one child: only that marriage's child, the rest folded.
+        const kids = depth > 0 ? fam.children.filter((c) => P[c] && (!pathKid || c === pathKid)).map((c) => this.unit(c, depth - 1)) : [];
+        return { fam, spouse: sid && P[sid] ? sid : null, kids, more: pathKid ? fam.children.length - kids.length : 0, kidsW: kids.length ? kids.reduce((a, k) => a + k.w, 0) + SG * (kids.length - 1) : 0 };
       });
       const withSpouse = groups.filter((g) => g.spouse);
       const order = [];
@@ -1146,7 +1159,7 @@
       const kidsTotal = withKids.length ? withKids.reduce((a, g) => a + g.kidsW, 0) + SG * (withKids.length - 1) : 0;
       const w = Math.max(cardsW, kidsTotal);
       const selfX = (w - cardsW) / 2 + pi * (W + 2 * HG) + W / 2;
-      const hasMore = depth <= 0 || p.fams.some((f) => !F[f]) || groups.some((g) => g.fam.children.some((c) => !P[c]));
+      const hasMore = depth <= 0 || !!pathKid || p.fams.some((f) => !F[f]) || groups.some((g) => g.fam.children.some((c) => !P[c]));
       return { multi: true, id, order, pi, groups, w, cx: w / 2, selfX, cardsW, kidsTotal, hasMore, canCollapse: withKids.length > 0, nFams: spouseCount(p) };
     }
 
@@ -1199,6 +1212,11 @@
       const n = g.fam.children.length;
       if (!n) return false;
       const shown = g.kids.length > 0;
+      if (g.more && shown) {
+        const year = g.fam.marriage && g.fam.marriage.year ? g.fam.marriage.year : '';
+        this.buttons.push({ dir: 'down', chip: true, id: u.id, fam: g.fam.id, x, y, year, married: !!(g.fam.married && g.spouse), count: g.more, more: true, couple: !!g.spouse });
+        return true;
+      }
       if (shown ? !u.canCollapse : !u.hasMore) return false;
       const year = g.fam.marriage && g.fam.marriage.year ? g.fam.marriage.year : '';
       this.buttons.push({ dir: shown ? 'collapse' : 'down', chip: true, id: u.id, fam: g.fam.id, x, y, year, married: !!(g.fam.married && g.spouse), count: n, couple: !!g.spouse });
@@ -1243,10 +1261,11 @@
       if (!(u.hasMore || u.canCollapse)) return false;
       const p = this.people[u.id];
       const dir = u.focusOnly ? 'focus' : u.canCollapse && !u.hasMore ? 'collapse' : 'down';
-      const count = u.kidCount != null ? u.kidCount : fam && this.families[fam.id] ? fam.children.length : (p && p.kids) || 0;
+      // Opened only for a relationship path: the chip offers the brothers and sisters left out (+2).
+      const count = u.more ? u.more : u.kidCount != null ? u.kidCount : fam && this.families[fam.id] ? fam.children.length : (p && p.kids) || 0;
       if (dir !== 'collapse' && count === 0) return false;
       const year = fam && fam.marriage && fam.marriage.year ? fam.marriage.year : '';
-      this.buttons.push({ dir, chip: true, id: u.id, x, y, year, married: !!(fam && fam.married && u.spouse), count, couple: !!u.spouse });
+      this.buttons.push({ dir, chip: true, id: u.id, x, y, year, married: !!(fam && fam.married && u.spouse), count, more: !!u.more, couple: !!u.spouse });
       return true;
     }
 
@@ -1344,8 +1363,10 @@
       const fam = this.parentFamOf(p);
       const n = fam ? fam.children.filter((c) => c !== id).length : typeof p.sibs === 'number' ? p.sibs : -1;
       if (n === 0) return;
-      const open = this.expandedSibs.has(id);
-      this.buttons.push({ dir: 'sibs', id, open, count: n, x: side === 'left' ? x + 14 : x + W - 14, y: y - 16 });
+      // Partly open (a path showed one of them): the button offers the rest, with how many.
+      const partial = this.expandedSibs.has(id) && this.pathSibs.has(id) && n > 1;
+      const open = this.expandedSibs.has(id) && !partial;
+      this.buttons.push({ dir: 'sibs', id, open, partial, count: partial ? n - 1 : n, x: side === 'left' ? x + 14 : x + W - 14, y: y - 16 });
     }
 
     // An ancestor's opened brothers and sisters, nearest one next to them.
@@ -1353,7 +1374,9 @@
       if (!this.expandedSibs.has(id)) return null;
       const fam = this.parentFamOf(this.people[id]);
       if (!fam) return null;
-      const sibs = fam.children.filter((c) => c !== id && this.people[c]);
+      // Opened only for a relationship path: just the one brother or sister on it.
+      const pathSib = this.pathSibs.get(id);
+      const sibs = fam.children.filter((c) => c !== id && this.people[c] && (!pathSib || c === pathSib));
       if (!sibs.length) return null;
       // Where their children would cross other lines, show the siblings
       // without them; their arrow re-centers the tree on them instead.
@@ -1608,13 +1631,13 @@
       const t = this.t, open = b.dir === 'collapse';
       const who = this.people[b.id] ? this.people[b.id].name : '';
       const n = b.count;
-      const kidsTxt = n === 1 ? (t.oneChild || '1 child') : (t.nChildren || '%s children').replace('%s', n);
-      const label = open ? (b.couple ? (t.hideTheirChildren || 'Hide their children') : (t.hideChildrenOf || 'Hide %s’s children').replace('%s', who))
+      const kidsTxt = b.more ? '+' + n : n === 1 ? (t.oneChild || '1 child') : (t.nChildren || '%s children').replace('%s', n);
+      const label = b.more ? (n === 1 ? t.showOtherChild || 'Show the other child' : (t.showOtherChildren || 'Show the other %s children').replace('%s', n)) : open ? (b.couple ? (t.hideTheirChildren || 'Hide their children') : (t.hideChildrenOf || 'Hide %s’s children').replace('%s', who))
         : b.couple ? (n === 1 ? (t.showTheirChild || 'Show their child') : (t.showTheirChildren || 'Show their %s children').replace('%s', n))
           : (t.showChildrenOf || 'Show %s’s children').replace('%s', who);
       const parts = [];
       if (b.year) parts.push(RINGS + esc(String(b.year)));
-      if (!open) parts.push(b.year ? esc(String(n)) : esc(kidsTxt));
+      if (!open) parts.push(b.year ? esc(b.more ? '+' + n : String(n)) : esc(kidsTxt));
       // Married, no date recorded: the rings lead the chip (⚭ 4 children ▾, or ⚭ ▴ when open).
       if (!b.year && b.married) { if (parts.length) parts[0] = RINGS + parts[0]; else parts.push(RINGS); }
       const arrow = `<i aria-hidden="true">${open ? '▴' : '▾'}</i>`;
@@ -1983,7 +2006,7 @@
         { people: ids.slice(c), fams: famIds.slice(c), types: types.slice(c) },
         { people: ids.slice(0, c + 1).reverse(), fams: famIds.slice(0, c).reverse(), types: types.slice(0, c).reverse().map((t) => rev[t]) },
       ];
-      const plan = { up: [], sibs: [], focusSibs: false, down: [], spouseAll: [] };
+      const plan = { up: [], sibs: [], focusSibs: null, down: [], spouseAll: [] };
       for (const h of halves) {
         const t = h.types, P = h.people;
         let i = 0;
@@ -1993,13 +2016,14 @@
         let across = -1;
         if (t[i] === 'sib') { across = a; i++; }
         else if (a > 0 && t[i] === 'down') across = a - 1;       // up to the parents, down to another child
-        if (across === 0) plan.focusSibs = true; else if (across > 0) plan.sibs.push(P[across]);
+        // The brother or sister the path crosses to is the person just after the turn.
+        if (across === 0) plan.focusSibs = P[a + 1]; else if (across > 0) plan.sibs.push({ id: P[across], sib: P[a + 1] });
         const downFrom = i;
         while (t[i] === 'down') i++;
         for (let j = downFrom; j < i; j++) {
           // Up to the parents and straight back down counts as a turn, not a step down from them.
           if (j === downFrom && across === a - 1 && t[j - 1] === 'up') continue;
-          plan.down.push(P[j]);
+          plan.down.push({ id: P[j], kid: P[j + 1] });
           if ((this.people[P[j]].fams || []).length > 1) plan.spouseAll.push(P[j]);
         }
         if (t[i] === 'spouse') { plan.spouseAll.push(P[i]); i++; }
@@ -2047,19 +2071,22 @@
       // Try it out of sight first: only a layout that shows the whole path is kept.
       const s = this.settings;
       if (center !== this.focus) await this.load(center, s.up, s.down);
-      const saved = { focus: this.focus, sibs: new Set(this.expandedSibs), down: new Set(this.expandedDown), coll: new Set(this.collapsedDown), up: new Set(this.pathUp), sp: new Map(this.spouseMode), fs: this.focusSibs };
+      const saved = { focus: this.focus, sibs: new Set(this.expandedSibs), down: new Set(this.expandedDown), coll: new Set(this.collapsedDown), up: new Set(this.pathUp),
+        kids: new Map(this.pathKids), psibs: new Map(this.pathSibs), sp: new Map(this.spouseMode), fs: this.focusSibs };
       const moved = center !== this.focus;
-      if (moved) { this.focus = center; this.expandedDown.clear(); this.collapsedDown.clear(); this.expandedSibs.clear(); this.pathUp.clear(); this.focusSibs = null; }
+      if (moved) { this.focus = center; this.expandedDown.clear(); this.collapsedDown.clear(); this.expandedSibs.clear(); this.pathUp.clear(); this.pathKids.clear(); this.pathSibs.clear(); this.focusSibs = null; }
+      // Open only what the path runs through: one line of ancestors, the one brother or sister
+      // it crosses to, and the one child at each step down. Anything already open stays as it is.
       plan.up.forEach(({ id, gen }) => { if (s.up - gen <= 0) this.pathUp.add(id); });
-      plan.sibs.forEach((id) => this.expandedSibs.add(id));
-      if (plan.focusSibs) this.focusSibs = true;
-      plan.down.forEach((id) => { this.expandedDown.add(id); this.collapsedDown.delete(id); });
+      plan.sibs.forEach(({ id, sib }) => { if (!this.expandedSibs.has(id)) { this.expandedSibs.add(id); this.pathSibs.set(id, sib); } });
+      if (plan.focusSibs && !(this.focusSibs != null ? this.focusSibs : s.siblings)) { this.focusSibs = true; this.pathSibs.set(this.focus, plan.focusSibs); }
+      plan.down.forEach(({ id, kid }) => { this.collapsedDown.delete(id); if (!this.expandedDown.has(id)) this.pathKids.set(id, kid); });
       plan.spouseAll.forEach((id) => this.spouseMode.set(id, 'all'));
       this.layout();
       if (!shownNow()) {
         // Something on the way couldn't be drawn (lines that would cross, say): put everything back.
         this.focus = saved.focus; this.expandedSibs = saved.sibs; this.expandedDown = saved.down; this.collapsedDown = saved.coll;
-        this.pathUp = saved.up; this.spouseMode = saved.sp; this.focusSibs = saved.fs;
+        this.pathUp = saved.up; this.pathKids = saved.kids; this.pathSibs = saved.psibs; this.spouseMode = saved.sp; this.focusSibs = saved.fs;
         this.layout();
         this.enterPathView(ids, types, 'shape');
         return;
@@ -2222,6 +2249,11 @@
     }
 
     async expand(b) {
+      if (b.dir === 'sibs' && b.partial) {
+        this.pathSibs.delete(b.id);   // show the rest of the brothers and sisters
+        this.relayout(b.id);
+        return;
+      }
       if (b.dir === 'sibs' && b.focusRow) {
         this.focusSibs = !b.open;
         if (this.focusSibs) {
@@ -2235,6 +2267,7 @@
       if (b.dir === 'sibs') {
         if (this.expandedSibs.has(b.id)) {
           this.expandedSibs.delete(b.id);
+          this.pathSibs.delete(b.id);
         } else {
           this.expandedSibs.add(b.id);
           this.busy(true);
@@ -2421,6 +2454,14 @@
       const info = this.genInfo;
       if (!info || !this.settings.genRail || this.cfg.embed) return;
       const v = this.view;
+      // Zoomed far out, rows get thinner than their labels: show just “2 down”, and when even
+      // that won't fit, no labels until you zoom in. (Sideways layouts measure across.)
+      const at = info.rows.map((r) => r.pos + r.size / 2).sort((x, y) => x - y);
+      const gaps = at.slice(1).map((x, i) => x - at[i]);
+      const room = (gaps.length ? Math.min(...gaps) : Infinity) * v.k;
+      const [full, short] = info.horiz ? [175, 44] : [52, 16];
+      this.rail.classList.toggle('ftv-rail-tight', room < full && room >= short);
+      this.rail.classList.toggle('ftv-rail-none', room < short);
       for (const r of info.rows) {
         if (!r.el) continue;
         const c = (info.horiz ? v.x : v.y - (this.railTop || 0)) + (r.pos + r.size / 2) * v.k;
