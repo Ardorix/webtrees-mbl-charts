@@ -4,6 +4,7 @@ All releases of MBL Charts (called MBL Extensions before 0.13.0). Versions befor
 
 ## 0.23.0 — in progress
 
+- **Finding people on the timeline.** **⌖** and **Me** scroll to that person's row (lifetime in view) and light it up for a moment, without changing the center; **Center the tree here** lights up the new center's row. **Me** for someone not on the timeline, and **Show on tree**, switch to the tree to draw the connection. On the tree, **⌖** now also pulses the center card. (Before, ⌖ on the timeline did the same as Fit, and Me re-centered it.)
 - **Me.** A new button beside the search box, with your picture in your color, finds your own card without changing who's in the center: the view glides to it and it pulses, or, when you're not on the tree, the connection from the center person to you is drawn and named, the same as **Show on tree**. Visitors (and accounts not linked to anyone) see **Start**, which does the same for the tree's starting person; when that person is private, there's no button.
 - **Recent people.** Click **Find an individual** before typing to see the people you've recently centered on, newest first (up to 8), with the center and **Me** tagged. **Clear** empties the list. Only record IDs are kept in the browser, so names and pictures follow the privacy settings of whoever is looking, and people they may not see are left out.
 - **The center person glows** gold, like the sun, so it's clear who the tree is arranged around. The glow sits behind the card, works with Research gaps, and isn't printed.

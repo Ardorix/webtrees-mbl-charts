@@ -336,7 +336,10 @@
         this.applyLineSwitch();
       }
       // ⌖ brings the center person back into view; it doesn't change who's in the center.
-      this.showCenterBtn = btn('home', t.showCenter || 'Show the center person', () => { if (this.isTimeline()) this.tlFit(true); else this.centerOnFocus(true); });
+      this.showCenterBtn = btn('home', t.showCenter || 'Show the center person', () => {
+        if (this.isTimeline()) this.tlReveal(this.focus);
+        else { this.centerOnFocus(true); this.pulse(this.focus); }
+      });
       btn('fit', t.fit || 'Fit', () => (this.isTimeline() ? this.tlFit(true) : this.fit(true)));
       btn('minus', t.zoomOut || 'Zoom out', () => (this.isTimeline() ? this.tlZoom(1 / 1.3) : this.zoomBy(1 / 1.25)), 'ftv-hide-sm');
       btn('plus', t.zoomIn || 'Zoom in', () => (this.isTimeline() ? this.tlZoom(1.3) : this.zoomBy(1.25)), 'ftv-hide-sm');
@@ -737,8 +740,10 @@
         const k = this.view.k;
         this.animateTo(opts.anchor.sx - (n.x + n.w / 2) * k, opts.anchor.sy - (n.y + n.h / 2) * k, k);
       } else this.centerOnFocus(!first);
-      // “Back to …” after moving to someone else, so a detour is one tap to undo.
-      if (this.isTimeline()) this.renderTimeline(!first && !changed);
+      if (this.isTimeline()) {
+        this.renderTimeline(!first && !changed);
+        if (changed && !first) this.tlReveal(xref);   // the new center's row, brought into view and lit up
+      }
 
       if (push && !this.cfg.demo && !this.cfg.embed) {
         history.pushState({ ftv: xref }, '', withParams(this.cfg.chartUrl, { xref }));
@@ -816,7 +821,11 @@
     async findMe() {
       const id = this.homeId;
       if (!id) return;
-      if (this.isTimeline()) { this.setFocus(id); return; }   // the timeline is arranged around its center
+      // On the timeline: your row, brought into view and lit up. Not on it: the tree shows the connection.
+      if (this.isTimeline()) {
+        if (this.tlReveal(id)) return;
+        this.setView('tree');
+      }
       if (this.pathView) this.clearRel();
       const n = this.nodeFor(id);
       if (n) {
@@ -2935,7 +2944,11 @@
       const c = this.panel.querySelector('[data-center]');
       if (c) c.addEventListener('click', () => { this.closePanel(); this.setFocus(d.id); });
       const rm = this.panel.querySelector('[data-relme]');
-      if (rm) rm.addEventListener('click', () => { if (window.innerWidth < 760) this.closePanel(); this.relate(this.cfg.me, d.id); });
+      if (rm) rm.addEventListener('click', () => {
+        if (window.innerWidth < 760) this.closePanel();
+        if (this.isTimeline()) this.setView('tree');   // “Show on tree” always shows it on the tree
+        this.relate(this.cfg.me, d.id);
+      });
       this.panel.querySelectorAll('.ftv-rel').forEach((b) => b.addEventListener('click', () => {
         const id = b.dataset.id;
         const n = this.nodeFor(id);

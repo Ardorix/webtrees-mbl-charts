@@ -150,6 +150,8 @@ The **Tree | Timeline** switch at the top shows the same family as **lifelines a
 
 The timeline uses the same people as the tree, so the **Ancestors**, **Descendants** and **Siblings** settings choose who appears.
 
+**Finding people on the timeline.** **⌖ Show the center person** and **Me** scroll to that person's row, with their lifetime in view, and light it up for a moment, without changing who's in the center. **Center the tree here** makes someone the center and lights up their row the same way. If **Me** can't find you on the timeline, it switches to the tree to show how you're connected, and **Show on tree** always switches to the tree, since that's where the lines between people are.
+
 ## Research gaps
 
 Turn on **Research gaps** with the magnifier button in the toolbar (or in **⚙**) to see where your research is incomplete. Each card is outlined and tinted in its color, with the count in a colored dot in its top-left corner:

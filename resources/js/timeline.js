@@ -209,7 +209,8 @@
       const frozen = evRow && getComputedStyle(evRow).position === 'sticky' ? evRow.offsetHeight : 0;
       this.tlScroll.style.setProperty('--ftv-tl-head', (28 + frozen) + 'px');
       if (this.placeBrand) this.placeBrand();
-      this.tlMeta = { y0, y1, k, nameW, x };
+      this.tlMeta = { y0, y1, k, nameW, x, avail };
+      this.tlSpans = new Map(rows.map((r) => [r.id, r.span]));
       if (prevScroll) { this.tlScroll.scrollLeft = prevScroll.l; this.tlScroll.scrollTop = prevScroll.t; }
       else {
         // Start with the focus person's life in view.
@@ -283,6 +284,27 @@
       this.tlK = clamp(meta.k * f, 1.5, 80);
       this.renderTimeline(true);
       this.tlScroll.scrollLeft = Math.max(0, (yr - this.tlMeta.y0) * this.tlK - px);
+    },
+
+    // Bring someone's row into view (a third of the way down, with their life near the left)
+    // and light it up for a moment. False when they aren't on the timeline.
+    tlReveal(id) {
+      const sc = this.tlScroll;
+      if (!sc || !id) return false;
+      const row = sc.querySelector(`.ftv-tl-row[data-id="${CSS.escape(id)}"]`);
+      if (!row) return false;
+      const head = parseFloat(getComputedStyle(sc).getPropertyValue('--ftv-tl-head')) || 28;
+      const rowTop = row.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+      const top = Math.max(0, rowTop - head - (sc.clientHeight - head) / 3);
+      const span = this.tlSpans && this.tlSpans.get(id), m = this.tlMeta;
+      const left = span && m ? Math.max(0, m.x(span.b) - m.avail * 0.25) : sc.scrollLeft;
+      const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      sc.scrollTo({ top, left, behavior: still ? 'auto' : 'smooth' });
+      row.classList.remove('ftv-flash');
+      void row.offsetWidth;   // restart the animation
+      row.classList.add('ftv-flash');
+      setTimeout(() => row.classList.remove('ftv-flash'), 2200);
+      return true;
     },
 
     tlFit() {

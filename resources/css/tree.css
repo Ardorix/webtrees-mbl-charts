@@ -819,6 +819,15 @@
 .ftv-tl-row { position: relative; display: flex; height: 34px; align-items: center; }
 .ftv-tl-row:hover { background: color-mix(in srgb, var(--ftv-accent) 6%, transparent); }
 .ftv-tl-row.focus .ftv-tl-name { font-weight: 700; color: var(--ftv-accent); }
+/* A row the timeline has just brought into view lights up, then fades back. */
+.ftv-tl-row.ftv-flash { animation: ftv-tl-flash 2s ease-out; }
+.ftv-tl-row.ftv-flash .ftv-tl-name { animation: ftv-tl-flash-name 2s ease-out; }
+@keyframes ftv-tl-flash { 0%, 35% { background: color-mix(in srgb, var(--ftv-accent) 22%, transparent); } 100% { background: transparent; } }
+@keyframes ftv-tl-flash-name { 0%, 35% { background: color-mix(in srgb, var(--ftv-accent) 22%, var(--ftv-bg)); } 100% { background: var(--ftv-bg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ftv-tl-row.ftv-flash { animation: none; background: color-mix(in srgb, var(--ftv-accent) 16%, transparent); }
+  .ftv-tl-row.ftv-flash .ftv-tl-name { animation: none; background: color-mix(in srgb, var(--ftv-accent) 16%, var(--ftv-bg)); }
+}
 .ftv-tl-name { position: sticky; left: 0; z-index: 3; flex: 0 0 var(--ftv-namew); display: flex; align-items: center; gap: 7px; height: 100%; padding: 0 8px 0 12px; background: var(--ftv-bg); border-right: 1px solid var(--ftv-border); cursor: pointer; overflow: hidden; }
 .ftv-tl-nm { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
 .ftv-tl-dot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: var(--ftv-u); }
