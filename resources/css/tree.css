@@ -290,6 +290,10 @@
 @media print { .ftv-card.ftv-focus::after { display: none; } }
 .ftv-printing .ftv-card.ftv-focus::after { display: none; }
 .ftv-card.ftv-enter, .ftv-card.ftv-leave { opacity: 0; }
+/* Me: the card you were looking for pulses twice. */
+.ftv-card.ftv-pulse { animation: ftv-pulse 1s ease-out 2; }
+@keyframes ftv-pulse { 0% { outline: 0 solid var(--ftv-accent); outline-offset: 0; } 40% { outline: 4px solid var(--ftv-accent); outline-offset: 4px; } 100% { outline: 4px solid transparent; outline-offset: 12px; } }
+@media (prefers-reduced-motion: reduce) { .ftv-card.ftv-pulse { animation: none; outline: 3px solid var(--ftv-accent); outline-offset: 3px; } }
 
 .ftv-photo {
   flex: 0 0 auto;

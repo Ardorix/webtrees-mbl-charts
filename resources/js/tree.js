@@ -291,7 +291,7 @@
       this.homeId = this.cfg.me || this.cfg.start || '';
       if (!this.cfg.embed && this.homeId) {
         this.meBtn = el('button', 'ftv-me', { type: 'button' });
-        this.meBtn.addEventListener('click', () => { this.closeSearch(); this.setFocus(this.homeId); });
+        this.meBtn.addEventListener('click', () => { this.closeSearch(); this.findMe(); });
         bar.append(this.meBtn);
         this.updateMe();
       }
@@ -810,6 +810,34 @@
       list.classList.add('open');
     }
 
+    // Me finds you without changing the center: the view glides to your card and it pulses.
+    // When you're not on the tree, it shows how you're connected to the center person,
+    // opening just the branches needed (the same as Show on tree).
+    async findMe() {
+      const id = this.homeId;
+      if (!id) return;
+      if (this.isTimeline()) { this.setFocus(id); return; }   // the timeline is arranged around its center
+      if (this.pathView) this.clearRel();
+      const n = this.nodeFor(id);
+      if (n) {
+        const r = this.vp.getBoundingClientRect(), ins = this.railInset(), k = this.view.k;
+        this.animateTo(ins.l + (r.width - ins.l) / 2 - (n.x + n.w / 2) * k, ins.t + (r.height - ins.t) / 2 - (n.y + n.h / 2) * k, k);
+        this.pulse(id);
+        return;
+      }
+      await this.relate(id, this.focus);
+      this.pulse(id);
+    }
+
+    pulse(id) {
+      const c = this.layer.querySelector(`.ftv-card[data-id="${CSS.escape(id)}"]`);
+      if (!c) return;
+      c.classList.remove('ftv-pulse');
+      void c.offsetWidth;   // restart the animation
+      c.classList.add('ftv-pulse');
+      setTimeout(() => c.classList.remove('ftv-pulse'), 2000);
+    }
+
     // The Me button: your picture in your color, with “Me” (or “Start” for visitors).
     async updateMe() {
       if (!this.meBtn) return;
@@ -819,7 +847,7 @@
       const sx = p ? (p.sex === 'M' ? 'm' : p.sex === 'F' ? 'f' : 'u') : 'u';
       const mine = !!this.cfg.me;
       const label = mine ? t.me || 'Me' : t.start || 'Start';
-      const tip = p ? (mine ? t.centerOnMe || 'Center on me (%s)' : t.centerOnStart || 'Center on the tree’s starting person (%s)').replace('%s', p.name) : label;
+      const tip = p ? (mine ? t.findMe || 'Find me (%s)' : t.findStart || 'Find the tree’s starting person (%s)').replace('%s', p.name) : label;
       this.meBtn.className = 'ftv-me ftv-' + sx;
       this.meBtn.title = tip;
       this.meBtn.setAttribute('aria-label', tip);

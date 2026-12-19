@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Ardorix. SPDX-License-Identifier: GPL-3.0-or-later
-"""Me centers on your own record; ⌖ brings the center person back into view without changing
+"""Me finds your own card without changing the center (or shows how you're connected); ⌖ brings the center person back into view without changing
 who it is; the search box lists recent centers (newest first, at most 8, the center and Me
 tagged, Clear empties it); the center glows. A visitor's button reads Start, and the recent
 list never shows a name their privacy settings hide."""
@@ -37,14 +37,33 @@ async def main():
         # Me: your picture and “Me”; it centers on you.
         me = await pg.evaluate(f"() => ({{ me: {F}.cfg.me, label: document.querySelector('.ftv-me').innerText.trim(), tip: document.querySelector('.ftv-me').title }})")
         print('Me button:', me)
-        assert me['label'] == 'Me' and me['me'] and 'Center on me' in me['tip']
-        await pg.click('.ftv-me'); await pg.wait_for_timeout(1300)
-        assert await pg.evaluate(f"() => {F}.focus") == me['me'], 'Me centers on you'
+        assert me['label'] == 'Me' and me['me'] and 'Find me' in me['tip']
+        # On the tree already: the view glides to you, your card pulses, the center stays.
+        await pg.evaluate(f"() => {{ const f = {F}; f.view.x += 900; f.apply(); }}"); await pg.wait_for_timeout(300)
+        await pg.click('.ftv-me'); await pg.wait_for_timeout(400)
+        st = await pg.evaluate(f"""() => {{ const f = {F}; const n = f.nodeFor(f.cfg.me); const r = f.vp.getBoundingClientRect();
+            const cx = f.view.x + (n.x + n.w / 2) * f.view.k;
+            return {{ focus: f.focus, pulsing: !!document.querySelector('.ftv-card.ftv-pulse[data-id="' + f.cfg.me + '"]') }}; }}""")
+        await pg.wait_for_timeout(1000)
+        st['inView'] = await pg.evaluate(f"""() => {{ const f = {F}; const n = f.nodeFor(f.cfg.me); const r = f.vp.getBoundingClientRect();
+            const cx = f.view.x + (n.x + n.w / 2) * f.view.k; return cx > r.width * 0.3 && cx < r.width * 0.7; }}""")
+        print('Me, on the tree:', st)
+        assert st == {'focus': 'I6', 'pulsing': True, 'inView': True}, 'Me finds you without changing the center'
 
         # The center glows; nobody else does.
         glow = await pg.evaluate("() => [...document.querySelectorAll('.ftv-card')].filter((c) => getComputedStyle(c, '::after').boxShadow !== 'none').map((c) => c.dataset.id)")
         print('glowing:', glow)
-        assert glow == [me['me']], 'only the center glows'
+        assert glow == ['I6'], 'only the center glows'
+
+        # Not on the tree: Me shows how you're connected to the center, opening the branches needed.
+        await go(pg, 'I17')
+        assert not await pg.evaluate(f"() => !!{F}.nodeFor({F}.cfg.me)"), 'you start off the tree'
+        await pg.click('.ftv-me'); await pg.wait_for_timeout(2000)
+        st = await pg.evaluate(f"() => {{ const f = {F}; return {{ shown: !!f.nodeFor(f.cfg.me), rel: !!f.relPath, banner: (document.querySelector('.ftv-relbar-text') || {{}}).innerText || '' }}; }}")
+        print('Me, off the tree:', st)
+        assert st['shown'] and st['rel'] and st['banner'], 'the connection to you is drawn and named'
+        await pg.evaluate(f"() => {F}.clearRel()"); await pg.wait_for_timeout(500)
+        await go(pg, me['me'])
 
         # ⌖ brings the center back into view and leaves it the center.
         await pg.evaluate(f"() => {{ const f = {F}; f.view.x += 900; f.view.y -= 500; f.apply(); }}"); await pg.wait_for_timeout(300)
@@ -63,7 +82,7 @@ async def main():
         rec = await open_recent(pg)
         print('recent:', rec)
         names = [n for n, _ in rec]
-        assert len(names) == len(set(names)) == 5, 'each person once'
+        assert len(names) == len(set(names)) == 6, 'each person once'
         assert rec[0][1] == 'Center' and rec[0][0].startswith('Ida'), 'the center first, tagged Center'
         assert [t for n, t in rec if t == 'Me'] == ['Me'], 'your own record tagged Me'
         # Picking one centers on them.
@@ -115,8 +134,9 @@ async def main():
             v = await pg.evaluate(f"() => ({{ start: {F}.cfg.start, label: document.querySelector('.ftv-me').innerText.trim(), tip: document.querySelector('.ftv-me').title }})")
             print('visitor, public start:', v)
             assert v['start'] == 'I6' and v['label'] == 'Start' and 'starting person' in v['tip']
-            await pg.click('.ftv-me'); await pg.wait_for_timeout(1300)
-            assert await pg.evaluate(f"() => {F}.focus") == 'I6', 'Start centers on the starting person'
+            await pg.click('.ftv-me'); await pg.wait_for_timeout(1500)
+            st = await pg.evaluate(f"() => ({{ focus: {F}.focus, shown: !!{F}.nodeFor('I6') }})")
+            assert st == {'focus': 'I9', 'shown': True}, 'Start finds the starting person without changing the center'
         finally:
             subprocess.run(['php', os.path.join(here, 'setpref.php'), 'PEDIGREE_ROOT_ID='], check=True)
         print('errors', errs)
