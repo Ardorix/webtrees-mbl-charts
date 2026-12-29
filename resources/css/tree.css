@@ -665,10 +665,13 @@
   background: var(--ftv-card);
   box-shadow: var(--ftv-shadow);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity .2s;
+  transition: opacity .2s, visibility 0s linear .2s;
 }
-.ftv-spinner.on { opacity: 1; }
+.ftv-spinner.on { opacity: 1; visibility: visible; transition: opacity .2s; }
+/* Hidden, the spinner stops spinning, so the browser isn't animating something nobody can see. */
+.ftv-spinner:not(.on) span { animation-play-state: paused; }
 .ftv-spinner span {
   display: block;
   width: 20px;
