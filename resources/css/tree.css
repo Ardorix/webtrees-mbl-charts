@@ -11,6 +11,7 @@
   --ftv-border: rgba(40, 32, 20, .12);
   --ftv-shadow: 0 1px 2px rgba(30, 25, 15, .08), 0 6px 18px -8px rgba(30, 25, 15, .25);
   --ftv-accent: #2f7d6d;
+  --ftv-accent-text: #256458;   /* accent text on pale accent backgrounds, readable at 4.5:1 */
   --ftv-gold: #b8860b;
   --ftv-accent-soft: rgba(47, 125, 109, .14);
   --ftv-m: #3f6ea8;
@@ -49,6 +50,7 @@
   --ftv-border: rgba(255, 255, 255, .09);
   --ftv-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 20px -8px rgba(0, 0, 0, .7);
   --ftv-accent: #5cc2aa;
+  --ftv-accent-text: #7fd3bf;
   --ftv-gold: #e6b422;
   --ftv-accent-soft: rgba(92, 194, 170, .16);
   --ftv-m: #7ea6dc;
@@ -165,7 +167,7 @@
 .ftv .ftv-recent-clear { margin: 0; padding: 2px 0; border: 0; background: none; color: var(--ftv-accent); font: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; cursor: pointer; }
 .ftv .ftv-recent-clear:hover { text-decoration: underline; }
 .ftv-sr-tag { margin-left: auto; align-self: center; padding: 1px 8px; border-radius: 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
-.ftv-sr-me { background: var(--ftv-accent-soft); color: var(--ftv-accent); }
+.ftv-sr-me { background: var(--ftv-accent-soft); color: var(--ftv-accent-text); }
 .ftv-sr-center { background: rgba(250, 185, 50, .2); color: #a86f00; box-shadow: 0 0 8px 1px rgba(250, 185, 50, .45); }
 .ftv-dark .ftv-sr-center { color: #f2c048; }
 .ftv-sr-photo, .ftv-rel-photo {
@@ -491,7 +493,7 @@
 }
 .ftv-more:hover { background: var(--ftv-accent); color: #fff; }
 /* The children control inside a couple's marriage chip. */
-.ftv .ftv-kidctl { width: auto; height: 20px; padding: 0 8px; gap: 4px; display: inline-flex; align-items: center; border-radius: 10px; border: 1px solid var(--ftv-accent); background: color-mix(in srgb, var(--ftv-accent) 12%, var(--ftv-card)); color: var(--ftv-accent); font-size: 11px; font-weight: 600; line-height: 1; white-space: nowrap; box-shadow: none; z-index: 2; }
+.ftv .ftv-kidctl { width: auto; height: 20px; padding: 0 8px; gap: 4px; display: inline-flex; align-items: center; border-radius: 10px; border: 1px solid var(--ftv-accent); background: color-mix(in srgb, var(--ftv-accent) 12%, var(--ftv-card)); color: var(--ftv-accent-text); font-size: 11px; font-weight: 600; line-height: 1; white-space: nowrap; box-shadow: none; z-index: 2; }
 .ftv .ftv-kidctl i { font-style: normal; font-size: 10px; }
 .ftv .ftv-kidctl:hover, .ftv .ftv-kidctl:focus-visible { background: var(--ftv-accent); color: #fff; }
 .ftv .ftv-kidctl:focus-visible { outline: 2px solid var(--ftv-accent); outline-offset: 2px; }
@@ -818,7 +820,7 @@
 .ftv-tl-gen span { position: sticky; left: 0; display: inline-block; padding: 6px 12px 0; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ftv-muted); background: linear-gradient(90deg, var(--ftv-bg) 70%, transparent); }
 .ftv-tl-row { position: relative; display: flex; height: 34px; align-items: center; }
 .ftv-tl-row:hover { background: color-mix(in srgb, var(--ftv-accent) 6%, transparent); }
-.ftv-tl-row.focus .ftv-tl-name { font-weight: 700; color: var(--ftv-accent); }
+.ftv-tl-row.focus .ftv-tl-name { font-weight: 700; color: var(--ftv-accent-text); }
 /* A row the timeline has just brought into view lights up, then fades back. */
 .ftv-tl-row.ftv-flash { animation: ftv-tl-flash 2s ease-out; }
 .ftv-tl-row.ftv-flash .ftv-tl-name { animation: ftv-tl-flash-name 2s ease-out; }
@@ -844,7 +846,7 @@
 .ftv-tl-bar.ftv-f { background: var(--ftv-f-soft); border-color: var(--ftv-f); }
 .ftv-tl-bar.est-b { border-left-style: dashed; border-top-left-radius: 0; border-bottom-left-radius: 0; -webkit-mask: linear-gradient(90deg, transparent, #000 30px); mask: linear-gradient(90deg, transparent, #000 30px); }
 .ftv-tl-bar.est-d, .ftv-tl-bar.living { border-right-style: dashed; -webkit-mask: linear-gradient(270deg, rgba(0,0,0,.35), #000 24px); mask: linear-gradient(270deg, rgba(0,0,0,.35), #000 24px); }
-.ftv-tl-years { position: absolute; left: 8px; top: 0; line-height: 15px; font-size: 10.5px; color: var(--ftv-text); white-space: nowrap; opacity: .8; pointer-events: none; }
+.ftv-tl-years { position: absolute; left: 8px; top: 0; line-height: 15px; font-size: 10.5px; color: var(--ftv-text); white-space: nowrap; pointer-events: none; }
 .ftv-tl-marr, .ftv-tl-kid { position: absolute; top: 50%; transform: translate(-50%, -50%); }
 .ftv-tl-marr { width: 9px; height: 9px; background: var(--ftv-accent); transform: translate(-50%, -50%) rotate(45deg); border: 1.5px solid var(--ftv-card); }
 .ftv-tl-kid { width: 7px; height: 7px; border-radius: 50%; background: var(--ftv-text); border: 1.5px solid var(--ftv-card); }
@@ -895,7 +897,7 @@
 .ftv .ftv-gapsel-all:hover { text-decoration: underline; }
 .ftv-gapsel-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 /* On: blue with a tick. Off: gray and struck through. */
-.ftv .ftv-gapchip { display: inline-flex; align-items: center; justify-content: flex-start; gap: 5px; width: 100%; height: 28px; margin: 0; padding: 0 8px; border: 1px solid var(--ftv-accent); border-radius: 14px; background: color-mix(in srgb, var(--ftv-accent) 12%, var(--ftv-card)); color: var(--ftv-accent); font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.ftv .ftv-gapchip { display: inline-flex; align-items: center; justify-content: flex-start; gap: 5px; width: 100%; height: 28px; margin: 0; padding: 0 8px; border: 1px solid var(--ftv-accent); border-radius: 14px; background: color-mix(in srgb, var(--ftv-accent) 12%, var(--ftv-card)); color: var(--ftv-accent-text); font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .ftv .ftv-gapchip.off { border-color: var(--ftv-border); background: transparent; color: var(--ftv-muted); font-weight: 500; text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
 .ftv .ftv-gapchip .ck { font-size: 11px; text-decoration: none; }
 .ftv-gaplist { display: flex; flex-wrap: wrap; gap: 6px; }

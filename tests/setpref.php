@@ -1,7 +1,8 @@
 <?php
 // MBL Charts test helper. Copyright (C) 2026 Ardorix. SPDX-License-Identifier: GPL-3.0-or-later
 // usage: php setpref.php NAME=VALUE ...
-$d  = new PDO('sqlite:/home/claude/site/webtrees/data/webtrees.sqlite');
+require __DIR__ . '/testdb.php';
+$d  = mbl_test_db();
 $id = $d->query("select gedcom_id from wt_gedcom where gedcom_name='family'")->fetchColumn();
 foreach (array_slice($argv, 1) as $kv) {
     [$k, $v] = explode('=', $kv, 2);

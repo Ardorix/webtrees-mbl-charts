@@ -94,12 +94,20 @@ def setprefs(**kw):
     subprocess.run(['php', os.path.join(HERE, 'setpref.php')] + [f'{k}={v}' for k, v in kw.items()], check=True)
 
 
+COOKIE_CHECK = '<title>Cookie check</title>'
+
+
 def fetch(opener, url, retry=True):
     # A brand-new visitor's very first request can be turned away (406) by webtrees' bot
-    # blocker until it has a session cookie; ask once more before counting it.
+    # blocker until it has a session cookie, or (webtrees 2.2.7 and later) answered with a
+    # small “Cookie check” page that sets the cookie and reloads. Ask once more, like a browser.
     status, body = _fetch(opener, url)
-    if status == 406 and retry:
+    if retry and (status == 406 or COOKIE_CHECK in body):
         status, body = _fetch(opener, url)
+    # Never let a cookie-check page stand in for a real answer: the audit would pass
+    # without having read anything.
+    if COOKIE_CHECK in body:
+        raise SystemExit(f'PRIVACY AUDIT: FAIL (still a cookie-check page after retrying: {url})')
     return status, body
 
 

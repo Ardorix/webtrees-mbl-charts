@@ -4,5 +4,6 @@
 # Not part of the module: left out of GitHub's automatic zips
 /tests export-ignore
 /tools export-ignore
+/docs/images export-ignore
 /.gitattributes export-ignore
 /.gitignore export-ignore

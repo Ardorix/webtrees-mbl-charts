@@ -6,6 +6,8 @@ Pan and zoom around your tree like a map. Tap anyone for their profile. Drag one
 
 > **About the name.** *MBL* are the initials of the author's father, who spent years traveling and researching his family's history, especially in his retirement. He would have loved to see a tree like this, and to have helped build it. MBL Charts is made in his memory.
 
+![The tree, centered on one person, with four generations of ancestors and the generation labels on the left](docs/images/tree.png)
+
 ## Highlights
 
 - **One tree you can explore**: ancestors above as couples, the center person with brothers and sisters, descendants below. It also has pedigree layouts running right, left, up or down.
@@ -14,12 +16,19 @@ Pan and zoom around your tree like a map. Tap anyone for their profile. Drag one
 - **Timeline view**: the same family as lifelines across the years, by generation, with marriages and births marked, everyone's age at any year you point to, and world events for every year since 1600, focused on American, Irish and German history.
 - **Research gaps**: color every card by what's missing (dates, places, parents, sources) to see where your research needs work.
 - **Grow it as you go**: more generations with the arrow buttons or **Show great-grandparents** / **Show grandchildren**, an ancestor's brothers and sisters beside them (the tree makes room, so lines never cross into other families), and their children: your cousins. **Every card is a way in**: where someone's family can't open in place (a spouse who married in, say), their arrow re-centers the tree on them, with a **Back** button to return.
+- **Find your way**: a **Me** button finds you on the tree, recently viewed people are a tap away in the search box, and **Show on tree** opens just the branches that connect two people.
 - **Generation labels**: a strip names each row's generation from the center person (Grandparents' generation, Same generation…), and stays right whatever you open.
 - **Spouses switch**: one tap hides husbands, wives and partners so the line of descent stands out, and brings them back.
 - **Spouses and parents**: show all of a person's marriages at once, and switch between birth, adoptive and foster parents.
 - **Your settings and theme**: it follows your Control panel chart settings and the active webtrees theme.
 - **Compact or detailed cards**, marriage-year and adoption labels on the lines, dark mode, printing, and a tab on every person's page.
 - **Built to respect privacy**: it follows webtrees' privacy rules and only reads your data. Editors can add events and people from the chart, and every edit happens in webtrees' own forms.
+
+| Profile panel | Timeline |
+|---|---|
+| ![The profile panel open beside the tree](docs/images/profile.png) | ![The timeline view, with lifelines by generation and world events along the top](docs/images/timeline.png) |
+
+*Screenshots show an invented test family.*
 
 See the full **[User Guide](docs/GUIDE.md)** for everything it does, and how it compares with webtrees' built-in charts.
 
@@ -38,7 +47,9 @@ MBL Charts doesn't modify webtrees or its database, and it is designed to show e
 
 There are no database changes. To uninstall, delete the folder, or rename it `mbl-charts.disable` to switch it off.
 
-**Requirements:** webtrees 2.2 (PHP 8.3 or later) and any modern browser.
+**To upgrade**, replace the `mbl-charts` folder with the one from the new zip (delete the old folder first, so no leftover files remain). The Control panel shows when a newer version is out. Your visitors' own preferences are kept in their browsers and carry over.
+
+**Requirements:** webtrees 2.2 (tested with 2.2.6 and 2.2.8) on PHP 8.3 or later, with MySQL/MariaDB or SQLite, and any modern browser.
 
 ## For site owners
 
@@ -50,12 +61,15 @@ There are no database changes. To uninstall, delete the folder, or rename it `mb
 
 - Made for **webtrees 2.2**. It won't run on 2.1 or earlier.
 - Checked with webtrees' six built-in themes (webtrees, clouds, colors, fab, minimal, xenea). Third-party themes may need small style fixes.
+- Printing is laid out for one landscape page of US Letter paper. On other sizes, such as A4, check the print preview first.
+- The tree draws one set of parents at a time; a person with adoptive or foster parents too has a button to switch between them.
+- Accessibility: cards, buttons and panels work from the keyboard and have screen-reader labels, and text passes an automated WCAG AA contrast check in the default colors. A screen reader reads a card as the person's name and years, not every detail printed on it.
 - Not yet measured on very large trees (tens of thousands of people). Charts show a few generations at a time, so they should stay quick, but please report anything slow.
 - The interface follows webtrees' language for relationships and dates; the module's own words are in English (American, with British spelling for British and Australian English users).
 
 ## Support and feedback
 
-Questions and ideas are welcome in **Discussions**, and bugs in **Issues**. This is a spare-time project, so replies may take a while. **Found a privacy or security problem?** Please don't post it publicly; report it privately as described in [SECURITY.md](SECURITY.md).
+Questions and ideas are welcome in **Discussions**, and bugs in **Issues**. This is a personal, spare-time project offered free, with no guaranteed support, so replies may take a while. **Found a privacy or security problem?** Please don't post it publicly; report it privately as described in [SECURITY.md](SECURITY.md).
 
 MBL Charts is an independent module. It isn't part of, or endorsed by, the webtrees project.
 

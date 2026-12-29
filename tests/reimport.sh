@@ -15,4 +15,5 @@ for i in $(seq 1 15); do
   curl -s -c $J -b $J -X POST "$B?route=%2Ftree%2Ffamily%2Fload" -H "X-CSRF-TOKEN: $T" -o /tmp/load.html
   grep -q progress /tmp/load.html || break
 done
-php -r '$d=new PDO("sqlite:/home/claude/site/webtrees/data/webtrees.sqlite"); echo "individuals ", $d->query("select count(*) from wt_individuals")->fetchColumn(), "\n";'
+H=$(cd "$(dirname "$0")" && pwd)
+MBL_TESTDB="$H/testdb.php" php -r 'require getenv("MBL_TESTDB"); $d=mbl_test_db(); echo "individuals ", $d->query("select count(*) from wt_individuals")->fetchColumn(), "\n";'

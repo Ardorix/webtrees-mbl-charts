@@ -12,6 +12,10 @@ They expect a throwaway webtrees 2.2 site at `http://127.0.0.1:8080` with an
 `admin` / `admin12345` account, and some scripts still contain the paths of the
 workspace they were written in (`/home/claude/...`). Adjust those to your setup.
 
+The PHP helpers (`setpref.php`, `testuser.php`, and the count in `reimport.sh`) reach the database through
+`testdb.php`, which reads the site's `data/config.ini.php`, so they work with MySQL/MariaDB or SQLite.
+Set `MBL_TEST_CONFIG` to point at a different config file.
+
 **Before every release, run `python tests/privacy_audit.py`.** It imports a copy of the test family with
 private "canary" data, reads everything MBL Charts sends to a visitor and to a member under each of
 webtrees' privacy controls (relationship limits per user, show dead people, show living names, the age

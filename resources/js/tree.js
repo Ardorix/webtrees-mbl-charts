@@ -384,6 +384,7 @@
 
       // Profile panel
       this.panel = el('aside', 'ftv-panel', { 'aria-hidden': 'true' });
+      this.panel.inert = true;
 
       this.printTitle = el('div', 'ftv-print-title');
       this.spinner = el('div', 'ftv-spinner', { html: '<span></span>' });
@@ -632,7 +633,7 @@
       const dark = !!this.settings.dark;
       this.root.classList.toggle('ftv-dark', dark);
       const st = this.root.style;
-      const names = ['--ftv-bg', '--ftv-dot', '--ftv-card', '--ftv-card-2', '--ftv-text', '--ftv-muted', '--ftv-line', '--ftv-border', '--ftv-accent', '--ftv-accent-soft', '--ftv-m', '--ftv-m-soft', '--ftv-f', '--ftv-f-soft', '--ftv-u', '--ftv-u-soft', '--ftv-bar', 'font-family'];
+      const names = ['--ftv-bg', '--ftv-dot', '--ftv-card', '--ftv-card-2', '--ftv-text', '--ftv-muted', '--ftv-line', '--ftv-border', '--ftv-accent', '--ftv-accent-soft', '--ftv-accent-text', '--ftv-m', '--ftv-m-soft', '--ftv-f', '--ftv-f-soft', '--ftv-u', '--ftv-u-soft', '--ftv-bar', 'font-family'];
       names.forEach((n) => st.removeProperty(n));
       const T = this.theme;
       if (!T) return;
@@ -658,13 +659,20 @@
       set('--ftv-card', card);
       set('--ftv-card-2', C.mix(card, text, 0.04));
       set('--ftv-text', text);
-      set('--ftv-muted', C.mix(text, card, 0.42));
-      set('--ftv-bg', dark ? { r: 21, g: 23, b: 26, a: 1 } : C.mix(C.mix(card, T.bg, 0.5), accent, 0.045));
+      const pageBg = dark ? { r: 21, g: 23, b: 26, a: 1 } : C.mix(C.mix(card, T.bg, 0.5), accent, 0.045);
+      // Secondary text (years, places, labels) as light as it can be while staying easy to read:
+      // at least 4.5:1 against both the cards and the page, as accessibility guidelines ask.
+      let mt = 0.42;
+      while (mt > 0 && Math.min(C.contrast(C.mix(text, card, mt), card), C.contrast(C.mix(text, card, mt), pageBg)) < 4.5) mt -= 0.02;
+      set('--ftv-muted', C.mix(text, card, Math.max(0, mt)));
+      set('--ftv-bg', pageBg);
       set('--ftv-dot', dark ? 'rgba(255,255,255,.06)' : C.css(accent, 0.13));
       set('--ftv-line', dark ? C.mix(card, text, 0.35) : C.readable(T.line || C.mix(text, card, 0.6), card, 1.6));
       set('--ftv-border', C.css(text, dark ? 0.1 : 0.12));
       set('--ftv-accent', accent);
       set('--ftv-accent-soft', accent, 0.14);
+      // Accent-colored text on the pale accent backgrounds of chips and tags: deepened until it reads at 4.5:1.
+      set('--ftv-accent-text', C.readable(accent, C.mix(card, accent, 0.14), 4.6));
       set('--ftv-m', mC); set('--ftv-m-soft', soft(T.m, mC));
       set('--ftv-f', fC); set('--ftv-f-soft', soft(T.f, fC));
       set('--ftv-u', uC); set('--ftv-u-soft', soft(T.u || {}, uC));
@@ -2898,6 +2906,7 @@
       this.renderPanel(this.localDetails(id), true);
       this.panel.classList.add('open');
       this.panel.setAttribute('aria-hidden', 'false');
+      this.panel.inert = false;
       this.root.classList.add('ftv-panel-open');
       if (this.cfg.demo) return;
       try {
@@ -2910,6 +2919,7 @@
       this.selected = null;
       this.panel.classList.remove('open');
       this.panel.setAttribute('aria-hidden', 'true');
+      this.panel.inert = true;   // closed: out of the Tab order too
       this.root.classList.remove('ftv-panel-open');
       this.cards.forEach((c) => c.classList.remove('ftv-selected'));
     }

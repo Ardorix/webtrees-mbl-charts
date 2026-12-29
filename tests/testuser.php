@@ -10,7 +10,8 @@
 //                                          no partner recorded), or puts her back
 //        php testuser.php hostile on|off — puts markup and quotes into one person's name, occupation and
 //                                           birthplace (I8), or puts the record back
-$d  = new PDO('sqlite:/home/claude/site/webtrees/data/webtrees.sqlite');
+require __DIR__ . '/testdb.php';
+$d  = mbl_test_db();
 $id = $d->query("select gedcom_id from wt_gedcom where gedcom_name='family'")->fetchColumn();
 if ($argv[1] === 'member') {
     $u = $d->query("select user_id from wt_user where user_name='member'")->fetchColumn();

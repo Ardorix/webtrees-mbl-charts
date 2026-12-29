@@ -4,6 +4,11 @@ All releases of MBL Charts (called MBL Extensions before 0.13.0). Versions befor
 
 ## 0.23.0 — in progress
 
+- **Tested with webtrees 2.2.8**, the latest release, as well as 2.2.6, on both MySQL/MariaDB and SQLite, and with all six built-in themes in light and dark.
+- **Easier to read.** Gray text (places, occupations, labels) is now dark enough to meet the WCAG AA contrast standard on every theme, as are the children and research-gap chips, the **Me** tag, the timeline's year labels and the center person's name on the timeline.
+- The profile panel, when closed, can no longer be reached with the Tab key or read out by screen readers.
+- The README now has screenshots (of an invented test family), upgrade steps, and more known limitations.
+- For developers: the privacy audit now gets past webtrees 2.2.8's new first-visit *Cookie check* page, and fails rather than passing silently if that page ever stands in for real data. The test helpers work with MySQL/MariaDB as well as SQLite.
 - **Show on tree (and Me) open only the people on the path.** Before, each branch opened in full, every brother, sister and cousin along the way, so a distant relative's connection could fill a very wide tree. Now only the line itself opens; **+2 ▾** chips and the **👥** count show how many were left out in each family, one tap away. Anything you had already opened stays open.
 - **Generation labels when zoomed far out.** Instead of piling on top of each other, they shorten to *2 down*, then hide until you zoom back in.
 - Fixed: webtrees' own stylesheet squares the corners of every button on the page, which flattened MBL Charts' rounded buttons (the Tree | Timeline switch, the toolbar, the Spouses switch, the ⚭ and 👥 badges, the ↑ buttons, the panel's close button and more). They're now rounded as designed on every webtrees site. A small tool (`tools/radius_twins.py`) keeps this in step with the stylesheet, and the release script checks it.
