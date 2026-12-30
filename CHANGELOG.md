@@ -2,6 +2,11 @@
 
 All releases of MBL Charts (called MBL Extensions before 0.13.0). Versions before 1.0.0 are pre-releases.
 
+## 0.23.1
+
+- **Each marriage's children chip now works on its own.** For a person shown with two or more spouses, tapping one marriage's chip used to show or hide the children of every marriage at once. Now it shows or hides only that marriage's children.
+- **Lines to children no longer run into each other.** When a person has big families from two or more marriages, each marriage's line to its children now runs at its own height, in the order that keeps one family's lines from crossing the other's. Before, the lines ran almost on top of each other and were hard to tell apart.
+
 ## 0.23.0 — Find your way
 
 - **Tested with webtrees 2.2.8**, the latest release, as well as 2.2.6, on both MySQL/MariaDB and SQLite, and with all six built-in themes in light and dark.
