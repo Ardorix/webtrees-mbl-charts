@@ -17,14 +17,66 @@ OUT_DIR = os.path.join(ROOT, 'resources', 'docs')
 
 
 
+# The guide's symbols are the app's own icons, read from resources/js/tree.js so the two can't
+# drift apart. GUIDE.md shows them as docs/images/icons/*.svg (written here, for GitHub); the
+# bundled page has no image files, so there they're drawn inline in the text's own color.
+JS = open(os.path.join(ROOT, 'resources', 'js', 'tree.js'), encoding='utf-8').read()
+ICONS = dict(re.findall(r"^    (\w+): '<svg viewBox=\"0 0 24 24\">(.*)</svg>',$", JS, re.M))
+RINGS = re.search(r"const RINGS = '<svg [^>]*>(.*)</svg>'", JS).group(1)
+# The marks on the timeline are drawn in tree.css: a diamond for a marriage, a dot for a birth.
+MARKS = {'marriageMark': '<path d="M12 5l7 7-7 7-7-7z" fill="currentColor"/>',
+         'childMark': '<circle cx="12" cy="12" r="4.5" fill="currentColor"/>'}
+NAMES = {'rings': 'marriage rings', 'gear': 'Preferences', 'people': 'people icon', 'home': 'target',
+         'search': 'magnifier', 'dots': 'three dots', 'close': 'close', 'up': 'up arrow', 'gaps': 'Research gaps',
+         'fit': 'fit', 'full': 'full screen', 'print': 'printer', 'help': 'question mark', 'plus': 'plus',
+         'minus': 'minus', 'treeView': 'tree', 'timeline': 'timeline', 'relate': 'path', 'target': 'target',
+         'marriageMark': 'diamond', 'childMark': 'dot'}
+ACCENT = {'people', 'up', 'marriageMark'}   # blue on the tree's cards; the rest are the text's color
+IMG = re.compile(r'<img src="images/icons/(\w+)\.svg" alt="[^"]*" width="\d+" height="\d+"\s*/?>')
+
+
+def shape(name):
+    """viewBox and drawing of one symbol."""
+    if name == 'rings':
+        return '0 0 24 16', RINGS
+    return '0 0 24 24', MARKS.get(name) or ICONS[name]
+
+
+def write_icons(md):
+    """The icon files GitHub shows, in colors that read on its light and dark pages."""
+    folder = os.path.join(ROOT, 'docs', 'images', 'icons')
+    os.makedirs(folder, exist_ok=True)
+    used = set(IMG.findall(md))
+    for old in os.listdir(folder):
+        if old[:-4] not in used:
+            os.remove(os.path.join(folder, old))
+    for name in sorted(used):
+        box, body = shape(name)
+        color = '#b8860b' if name == 'rings' else '#3b7dd8' if name in ACCENT else '#737b85'
+        w, h = box.split()[2:]
+        open(os.path.join(folder, name + '.svg'), 'w', encoding='utf-8').write(
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}" width="{w}" height="{h}" fill="none" stroke="{color}" color="{color}" '
+            f'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{body}</svg>\n')
+
+
+def inline(m):
+    name = m.group(1)
+    box, body = shape(name)
+    cls = 'ic' + (' rings' if name == 'rings' else ' ac' if name in ACCENT else '')
+    return f'<svg class="{cls}" viewBox="{box}" role="img" aria-label="{NAMES[name]}">{body}</svg>'
+
+
 def british(md):
     # Leave code spans, links' addresses and webtrees' own names (the Colors theme) alone.
-    parts = re.split(r'(`[^`]*`|\]\([^)]*\)|\bColors\b)', md)
+    parts = re.split(r'(`[^`]*`|<img[^>]*>|\]\([^)]*\)|\bColors\b)', md)
     return ''.join(p if i % 2 else to_british(p) for i, p in enumerate(parts))
 
 
 def build(md, lang, name):
     body = markdown.markdown(md, extensions=['tables', 'toc', 'sane_lists'])
+    body = IMG.sub(inline, body)
+    if '<img' in body:
+        sys.exit('guide: an image was left in the bundled page')
     page = PAGE.replace('{lang}', lang).replace('{body}', body)
     out = os.path.join(OUT_DIR, name)
     open(out, 'w', encoding='utf-8').write(page)
@@ -49,6 +101,9 @@ table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px;backgroun
 th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
 th{font-size:13px;color:var(--muted);font-weight:600}
 code{background:var(--card);padding:1px 6px;border-radius:6px;border:1px solid var(--line);overflow-wrap:anywhere}
+.ic{width:17px;height:17px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.ac{color:var(--accent)}
+.ic.rings{width:18px;height:12px;vertical-align:-1px;stroke:light-dark(#b8860b,#e6b422);stroke-width:2.4}
 hr{border:0;border-top:1px solid var(--line);margin:28px 0}
 @media(max-width:600px){table{font-size:14px}th,td{padding:7px 8px}}
 </style></head><body><main>
@@ -56,5 +111,6 @@ hr{border:0;border-top:1px solid var(--line);margin:28px 0}
 </main></body></html>'''
 
 md = open(SRC, encoding='utf-8').read()
+write_icons(md)
 build(md, 'en-US', 'guide.html')
 build(british(md), 'en-GB', 'guide-en-GB.html')
