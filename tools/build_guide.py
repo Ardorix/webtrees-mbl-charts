@@ -35,6 +35,10 @@ ACCENT = {'people', 'up', 'marriageMark'}   # blue on the tree's cards; the rest
 IMG = re.compile(r'<img src="images/icons/(\w+)\.svg" alt="[^"]*" width="\d+" height="\d+"\s*/?>')
 
 
+LOGO = open(os.path.join(ROOT, 'resources', 'images', 'menu-icon.svg'), encoding='utf-8').read().strip()
+NAMES['logo'] = 'MBL Charts'
+
+
 def shape(name):
     """viewBox and drawing of one symbol."""
     if name == 'rings':
@@ -51,6 +55,9 @@ def write_icons(md):
         if old[:-4] not in used:
             os.remove(os.path.join(folder, old))
     for name in sorted(used):
+        if name == 'logo':
+            open(os.path.join(folder, 'logo.svg'), 'w', encoding='utf-8').write(LOGO + '\n')
+            continue
         box, body = shape(name)
         color = '#b8860b' if name == 'rings' else '#3b7dd8' if name in ACCENT else '#737b85'
         w, h = box.split()[2:]
@@ -61,6 +68,8 @@ def write_icons(md):
 
 def inline(m):
     name = m.group(1)
+    if name == 'logo':
+        return LOGO.replace('<svg ', '<svg class="logo" role="img" aria-label="MBL Charts" ', 1)
     box, body = shape(name)
     cls = 'ic' + (' rings' if name == 'rings' else ' ac' if name in ACCENT else '')
     return f'<svg class="{cls}" viewBox="{box}" role="img" aria-label="{NAMES[name]}">{body}</svg>'
@@ -101,6 +110,7 @@ table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px;backgroun
 th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
 th{font-size:13px;color:var(--muted);font-weight:600}
 code{background:var(--card);padding:1px 6px;border-radius:6px;border:1px solid var(--line);overflow-wrap:anywhere}
+.logo{width:1.05em;height:1.05em;vertical-align:-.12em;margin-right:.3em}
 .ic{width:17px;height:17px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ic.ac{color:var(--accent)}
 .ic.rings{width:18px;height:12px;vertical-align:-1px;stroke:light-dark(#b8860b,#e6b422);stroke-width:2.4}

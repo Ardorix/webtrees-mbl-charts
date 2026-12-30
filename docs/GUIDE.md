@@ -1,4 +1,4 @@
-# MBL Charts — User Guide
+# <img src="images/icons/logo.svg" alt="" width="32" height="32"> MBL Charts — User Guide
 
 **MBL Charts** is a modern, interactive family tree for [webtrees](https://webtrees.net), the free open-source genealogy program. It shows your family as a **Tree** or a **Timeline**, from a single entry in webtrees' Charts menu.
 

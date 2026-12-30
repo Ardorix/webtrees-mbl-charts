@@ -45,6 +45,8 @@ use Fisharebest\Webtrees\Module\ModuleChartInterface;
 use Fisharebest\Webtrees\Module\ModuleChartTrait;
 use Fisharebest\Webtrees\Module\ModuleCustomInterface;
 use Fisharebest\Webtrees\Module\ModuleCustomTrait;
+use Fisharebest\Webtrees\Module\ModuleGlobalInterface;
+use Fisharebest\Webtrees\Module\ModuleGlobalTrait;
 use Fisharebest\Webtrees\Module\ModuleTabInterface;
 use Fisharebest\Webtrees\Module\ModuleTabTrait;
 use Fisharebest\Webtrees\Module\RelationshipsChartModule;
@@ -60,13 +62,14 @@ use Fisharebest\Webtrees\View;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
-class MblChartsModule extends AbstractModule implements ModuleCustomInterface, ModuleChartInterface, ModuleTabInterface
+class MblChartsModule extends AbstractModule implements ModuleCustomInterface, ModuleChartInterface, ModuleTabInterface, ModuleGlobalInterface
 {
     use ModuleCustomTrait;
     use ModuleChartTrait;
     use ModuleTabTrait;
+    use ModuleGlobalTrait;
 
-    public const VERSION = '0.23.1-rc.1';
+    public const VERSION = '0.23.1-rc.2';
 
     // Names people see. “MBL” are the initials of the author’s father, in whose memory this is made.
     private const BRAND      = 'MBL Charts';
@@ -128,9 +131,28 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
      * Chart menu integration
      * ------------------------------------------------------------------ */
 
+    // menu-chart-tree gives themes that don't know our icon the tree icon; headContent() draws
+    // ours in the themes that show pictures in their menus.
     public function chartMenuClass(): string
     {
-        return 'menu-chart-tree';
+        return 'menu-chart-tree menu-chart-mbl';
+    }
+
+    /**
+     * Our own picture in the Charts menu (a small MBL tree: two parents above the gold center
+     * card), at the size each built-in theme draws its menu icons. Minimal and F.A.B. show no
+     * pictures in their menus, so neither do we there.
+     */
+    public function headContent(): string
+    {
+        $svg = (string) file_get_contents($this->resourcesFolder() . 'images/menu-icon.svg');
+        $css = '';
+        foreach (['webtrees' => 24, 'clouds' => 22, 'colors' => 20, 'xenea' => 22] as $theme => $px) {
+            $img  = str_replace('width="24" height="24"', 'width="' . $px . '" height="' . $px . '"', $svg);
+            $css .= '.wt-theme-' . $theme . ' .menu-chart-mbl::before{content:url("data:image/svg+xml;base64,' . base64_encode($img) . '")}';
+        }
+
+        return '<style>' . $css . '</style>';
     }
 
     public function chartMenu(Individual $individual): Menu
@@ -388,7 +410,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             ->filter(fn (ModuleChartInterface $module): bool => $module !== $this && !$module instanceof RelationshipsChartModule)
             ->map(static fn (ModuleChartInterface $module): ?Menu => $module->chartBoxMenu($individual))
             ->filter()
-            ->map(static fn (Menu $menu): array => ['title' => trim(strip_tags($menu->getLabel())), 'url' => $menu->getLink()])
+            ->map(fn (Menu $menu): array => ['title' => trim($this->plain($menu->getLabel())), 'url' => $menu->getLink()])
             ->values()
             ->all();
 
@@ -526,10 +548,10 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
         if ($show_name) {
             $names   = $individual->getAllNames();
             $name    = $names[$individual->getPrimaryName()] ?? [];
-            $given   = $this->cleanName((string) ($name['givn'] ?? ''));
+            $given   = $this->withNicknames($this->cleanName((string) ($name['givn'] ?? '')), $individual);
             $surname = $this->cleanName((string) ($name['surname'] ?? ''));
             if ($given === '' && $surname === '') {
-                $given = $this->cleanName(strip_tags($individual->fullName()));
+                $given = $this->nameText($individual);
             }
         }
 
@@ -553,7 +575,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
 
         $data = [
             'id'       => $individual->xref(),
-            'name'     => $show_name ? $this->cleanName(strip_tags($individual->fullName())) : I18N::translate('Private'),
+            'name'     => $show_name ? $this->nameText($individual) : I18N::translate('Private'),
             'given'    => $given,
             'surname'  => $surname,
             'sex'      => $individual->sex(),
@@ -905,7 +927,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
      */
     private function parentLinks(Individual $individual): array
     {
-        $labels = Registry::elementFactory()->make('INDI:FAMC:PEDI')->values();
+        $labels = array_map($this->plain(...), Registry::elementFactory()->make('INDI:FAMC:PEDI')->values());
         $types  = $this->pedigreeTypes($individual);
         $links  = [];
         foreach ($individual->childFamilies() as $family) {
@@ -969,7 +991,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
         if ($path === []) {
             return response([
                 'found'    => false,
-                'sentence' => I18N::translate('No relationship found'),
+                'sentence' => $this->plain(I18N::translate('No relationship found')),
                 'path'     => [],
                 'chartUrl' => $chart_url,
             ]);
@@ -984,7 +1006,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
                 // that a hidden connection exists.
                 return response([
                     'found'    => false,
-                    'sentence' => I18N::translate('No relationship found'),
+                    'sentence' => $this->plain(I18N::translate('No relationship found')),
                     'path'     => [],
                     'chartUrl' => $chart_url,
                 ]);
@@ -993,13 +1015,13 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
         }
 
         // The name says what the second person is to the first: “John is Thomas’s father”.
-        $name = Registry::container()->get(RelationshipService::class)->nameFromPath($nodes, I18N::language());
+        $name = $this->plain(Registry::container()->get(RelationshipService::class)->nameFromPath($nodes, I18N::language()));
 
         return response([
             'found'    => true,
             'name'     => $name,
             'short'    => preg_replace('/^(paternal|maternal)[\s-]+/iu', '', $this->tidyRelationship($name)[0]) ?? $name,
-            'sentence' => I18N::translate('%1$s is the %2$s of %3$s', $this->cleanName(strip_tags($two->fullName())), $this->plain($name), $this->cleanName(strip_tags($one->fullName()))),
+            'sentence' => strtr($this->plain(I18N::translate('%1$s is the %2$s of %3$s', "\x01", "\x02", "\x03")), ["\x01" => $this->nameText($two), "\x02" => $name, "\x03" => $this->nameText($one)]),
             'path'     => $path,
             'chartUrl' => $chart_url,
         ]);
@@ -1025,7 +1047,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             $nodes[] = $record;
         }
 
-        return Registry::container()->get(RelationshipService::class)->nameFromPath($nodes, I18N::language());
+        return $this->plain(Registry::container()->get(RelationshipService::class)->nameFromPath($nodes, I18N::language()));
     }
 
     /**
@@ -1085,6 +1107,39 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
         return html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
     }
 
+    /**
+     * A person's full name as text, with any nickname in quotation marks as webtrees shows it
+     * (webtrees marks it <q class="wt-nickname">, which strip_tags would lose).
+     */
+    private function nameText(Individual $individual): string
+    {
+        return $this->cleanName(strip_tags($this->quoteNicknames($individual->fullName())));
+    }
+
+    private function quoteNicknames(string $html): string
+    {
+        return preg_replace('/<q class="wt-nickname">(.*?)<\/q>/s', '“$1”', $html) ?? $html;
+    }
+
+    /**
+     * The given names for a card, with the nickname that webtrees shows in the full name.
+     * webtrees leaves the nickname out of the given names (GIVN), so for a name with one the
+     * card uses the full name without the surname, which keeps the nickname where it's written
+     * (“Gordon “Gordy” R”). A nickname typed in straight quotes gets curly ones.
+     */
+    private function withNicknames(string $given, Individual $individual): string
+    {
+        $given = preg_replace('/"([^"]+)"/', '“$1”', $given) ?? $given;
+        $full  = $individual->fullName();
+        if (!str_contains($full, 'wt-nickname')) {
+            return $given;
+        }
+        $rest = preg_replace('/<span class="SURN">.*?<\/span>/s', ' ', $this->quoteNicknames($full)) ?? '';
+        $rest = $this->cleanName(strip_tags($rest));
+
+        return $rest !== '' ? $rest : $given;
+    }
+
     private function cleanName(string $name): string
     {
         $name = str_replace(['@N.N.', '@P.N.'], ['…', '…'], $name);
@@ -1100,7 +1155,8 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
      */
     private function strings(): array
     {
-        return array_map($this->localSpelling(...), [
+        // webtrees' translations can hold HTML entities (Dutch “persoons&shy;record”): plain text here.
+        return array_map(fn (string $text): string => $this->plain($this->localSpelling($text)), [
             'search'      => I18N::translate('Search'),
             'findPerson'  => I18N::translate('Find an individual'),
             'noResults'   => I18N::translate('No results found.'),

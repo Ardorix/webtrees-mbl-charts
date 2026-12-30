@@ -10,6 +10,8 @@
 //                                          no partner recorded), or puts her back
 //        php testuser.php hostile on|off — puts markup and quotes into one person's name, occupation and
 //                                           birthplace (I8), or puts the record back
+//        php testuser.php nick on|off — gives Gordon (I3) a nickname in his name ("Gordy"), or takes it away
+//        php testuser.php lang CODE — sets the language of the "member" account (en-US, nl, …)
 require __DIR__ . '/testdb.php';
 $d  = mbl_test_db();
 $id = $d->query("select gedcom_id from wt_gedcom where gedcom_name='family'")->fetchColumn();
@@ -91,4 +93,18 @@ if ($argv[1] === 'nowife') {
         unlink($keep);
         echo "F1 restored\n";
     }
+}
+if ($argv[1] === 'nick') {
+    $name = $argv[2] === 'on' ? '1 NAME Gordon "Gordy" R /Halvorsen/' : '1 NAME Gordon R /Halvorsen/';
+    $get  = $d->prepare("select i_gedcom from wt_individuals where i_id='I3' and i_file=?");
+    $get->execute([$id]);
+    $g = preg_replace('/^1 NAME .*$/m', $name, $get->fetchColumn(), 1);
+    $d->prepare("update wt_individuals set i_gedcom=? where i_id='I3' and i_file=?")->execute([$g, $id]);
+    echo "nickname {$argv[2]}\n";
+}
+if ($argv[1] === 'lang') {
+    $u = $d->query("select user_id from wt_user where user_name='member'")->fetchColumn();
+    $d->prepare("delete from wt_user_setting where user_id=? and setting_name='language'")->execute([$u]);
+    $d->prepare("insert into wt_user_setting values (?,'language',?)")->execute([$u, $argv[2]]);
+    echo "language {$argv[2]}\n";
 }
