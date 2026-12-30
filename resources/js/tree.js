@@ -260,7 +260,9 @@
     showTour() {
       const t = this.t;
       const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-      const row = (icon, text) => `<li><span class="ftv-tour-icon">${ICON[icon]}</span><span>${esc(text)}</span></li>`;
+      // The buttons the text names are drawn with their real icons, as on the toolbar.
+      const icons = (text) => esc(text).replace(/⚙\uFE0E?/g, ICON.gear).replace(/⋯/g, ICON.dots).replace(/⚭ ?/g, RINGS).replace(/(^|\s)\?(?=\s)/g, '$1' + ICON.help);
+      const row = (icon, text) => `<li><span class="ftv-tour-icon">${ICON[icon]}</span><span>${icons(text)}</span></li>`;
       if (this.tour) this.tour.remove();
       this.tour = el('div', 'ftv-tour', { role: 'dialog', 'aria-modal': 'true', 'aria-label': t.tourTitle || 'Welcome' });
       this.tour.innerHTML =
@@ -495,18 +497,11 @@
         item.addEventListener('click', (e) => { e.stopPropagation(); m.hidden = true; b.click(); });
         m.append(item);
       });
-      // Spouses: Hidden | Shown, right at the top, one tap each.
+      // Spouses: the same on/off switch as the toolbar, right at the top.
       if (this.lineSwitch && !this.isTimeline()) {
-        const t = this.t, row = el('div', 'ftv-toolmenu-item ftv-toolmenu-sp', { role: 'group', 'aria-label': t.spouses || 'Spouses' });
-        row.innerHTML = ICON.people + `<span>${esc(t.spouses || 'Spouses')}</span>`;
-        const seg = el('div', 'ftv-toolmenu-seg');
-        [['none', t.spNone || 'Hidden'], ['all', t.spShown || 'Shown']].forEach(([v, l]) => {
-          const on = this.settings.spouses === v;
-          const b = el('button', on ? 'on' : '', { type: 'button', 'aria-pressed': on ? 'true' : 'false', html: esc(l) });
-          b.addEventListener('click', (e) => { e.stopPropagation(); m.hidden = true; this.setSpouses(v); });
-          seg.append(b);
-        });
-        row.append(seg);
+        const t = this.t, on = this.settings.spouses !== 'none';
+        const row = el('button', 'ftv-toolmenu-item ftv-toolmenu-sp' + (on ? ' sw-on' : ''), { type: 'button', role: 'menuitemcheckbox', 'aria-checked': on ? 'true' : 'false', html: '<i class="ftv-sw"></i><span>' + esc(t.spouses || 'Spouses') + '</span>' });
+        row.addEventListener('click', (e) => { e.stopPropagation(); m.hidden = true; this.setBloodline(on); });
         m.prepend(row);
       }
       m.hidden = false;

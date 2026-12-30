@@ -7,6 +7,8 @@ All releases of MBL Charts (called MBL Extensions before 0.13.0). Versions befor
 - **Each marriage's children chip now works on its own.** For a person shown with two or more spouses, tapping one marriage's chip used to show or hide the children of every marriage at once. Now it shows or hides only that marriage's children.
 - **Lines to children no longer run into each other.** When a person has big families from two or more marriages, each marriage's line to its children now runs at its own height, in the order that keeps one family's lines from crossing the other's. Before, the lines ran almost on top of each other and were hard to tell apart.
 - **The guide shows the same symbols as the tree:** the gold marriage rings, the people icon and every toolbar button, drawn exactly as you see them on screen.
+- **The same Spouses switch on phones as on computers.** The ⋯ menu used to show Hidden and Shown buttons beside the people icon, which elsewhere means brothers and sisters. It now has the toolbar's own switch.
+- **The welcome tour shows the real buttons** (Preferences, Help, ⋯ and the gold rings) instead of look-alike characters.
 
 ## 0.23.0 — Find your way
 

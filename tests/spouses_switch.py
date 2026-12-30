@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Ardorix. SPDX-License-Identifier: GPL-3.0-or-later
-"""Spouses switch, the Hidden | One | All buttons in the settings and phone menu, and the show-another-generation pills."""
+"""Spouses switch, the Hidden | Shown buttons in the settings, the same switch in the phone menu, and the show-another-generation pills."""
 import asyncio
 from playwright.async_api import async_playwright
 import asyncio
@@ -33,8 +33,8 @@ async def main():
           print(w, await pg.evaluate("() => { const r=document.getElementById('ftv').getBoundingClientRect(), t=document.querySelector('.ftv-tools').getBoundingClientRect(), s=document.querySelector('.ftv-search').getBoundingClientRect(); return {overflow: Math.round(t.right-r.right), searchW: Math.round(s.width)}; }"))
       else:
         await pg.click('.ftv-more-tools'); await pg.wait_for_timeout(300); await pg.screenshot(path='/tmp/sw-phone-menu.png')
-        await pg.click('.ftv-toolmenu-seg button >> nth=0'); await pg.wait_for_timeout(1000); print('phone hidden',await pg.evaluate(SP))
-        await pg.click('.ftv-more-tools'); await pg.wait_for_timeout(300); await pg.click('.ftv-toolmenu-seg button >> nth=1'); await pg.wait_for_timeout(1000); print('phone one',await pg.evaluate(SP))
+        assert await pg.get_attribute('.ftv-toolmenu-sp','aria-checked')=='true'; await pg.click('.ftv-toolmenu-sp'); await pg.wait_for_timeout(1000); print('phone hidden',await pg.evaluate(SP))
+        await pg.click('.ftv-more-tools'); await pg.wait_for_timeout(300); assert await pg.get_attribute('.ftv-toolmenu-sp','aria-checked')=='false'; await pg.click('.ftv-toolmenu-sp'); await pg.wait_for_timeout(1000); print('phone one',await pg.evaluate(SP))
       print(name,'errors',errs); await ctx.close()
     await b.close()
 async def pills():
