@@ -49,7 +49,7 @@ There are no database changes. To uninstall, delete the folder, or rename it `mb
 
 **To upgrade**, replace the `mbl-charts` folder with the one from the new zip (delete the old folder first, so no leftover files remain). The Control panel shows when a newer version is out. Your visitors' own preferences are kept in their browsers and carry over.
 
-**Requirements:** webtrees 2.2 (tested with 2.2.6 and 2.2.8) on PHP 8.3 or later, with MySQL/MariaDB or SQLite, and any modern browser.
+**Requirements:** webtrees 2.2 (tested with 2.2.6 and 2.2.8) on PHP 8.3 or later, with MySQL/MariaDB or SQLite, and any modern browser (tested in Chrome, Edge and Safari).
 
 ## For site owners
 

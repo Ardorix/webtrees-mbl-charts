@@ -2,7 +2,7 @@
 
 All releases of MBL Charts (called MBL Extensions before 0.13.0). Versions before 1.0.0 are pre-releases.
 
-## 0.23.0 — in progress
+## 0.23.0 — Find your way
 
 - **Tested with webtrees 2.2.8**, the latest release, as well as 2.2.6, on both MySQL/MariaDB and SQLite, and with all six built-in themes in light and dark.
 - **Easier to read.** Gray text (places, occupations, labels) is now dark enough to meet the WCAG AA contrast standard on every theme, as are the children and research-gap chips, the **Me** tag, the timeline's year labels and the center person's name on the timeline.
