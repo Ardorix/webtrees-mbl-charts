@@ -69,7 +69,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
     use ModuleTabTrait;
     use ModuleGlobalTrait;
 
-    public const VERSION = '0.23.1-rc.2';
+    public const VERSION = '0.23.1-rc.3';
 
     // Names people see. “MBL” are the initials of the author’s father, in whose memory this is made.
     private const BRAND      = 'MBL Charts';
@@ -548,7 +548,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
         if ($show_name) {
             $names   = $individual->getAllNames();
             $name    = $names[$individual->getPrimaryName()] ?? [];
-            $given   = $this->withNicknames($this->cleanName((string) ($name['givn'] ?? '')), $individual);
+            $given   = $this->cleanName((string) ($name['givn'] ?? ''));
             $surname = $this->cleanName((string) ($name['surname'] ?? ''));
             if ($given === '' && $surname === '') {
                 $given = $this->nameText($individual);
@@ -577,6 +577,8 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             'id'       => $individual->xref(),
             'name'     => $show_name ? $this->nameText($individual) : I18N::translate('Private'),
             'given'    => $given,
+            // The given names with the nickname, for “Nicknames on cards”; only when they differ.
+            'givenNick' => $show_name && ($nick = $this->withNicknames($given, $individual)) !== $given ? $nick : '',
             'surname'  => $surname,
             'sex'      => $individual->sex(),
             'dead'     => $dead,
@@ -1125,11 +1127,10 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
      * The given names for a card, with the nickname that webtrees shows in the full name.
      * webtrees leaves the nickname out of the given names (GIVN), so for a name with one the
      * card uses the full name without the surname, which keeps the nickname where it's written
-     * (“Gordon “Gordy” R”). A nickname typed in straight quotes gets curly ones.
+     * (“Gordon “Gordy” R”).
      */
     private function withNicknames(string $given, Individual $individual): string
     {
-        $given = preg_replace('/"([^"]+)"/', '“$1”', $given) ?? $given;
         $full  = $individual->fullName();
         if (!str_contains($full, 'wt-nickname')) {
             return $given;
@@ -1323,6 +1324,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             'bornShort'   => I18N::translate('b.'),
             'diedShort'   => I18N::translate('d.'),
             'compact'     => I18N::translate('Compact cards'),
+            'nickCards'   => I18N::translate('Nicknames on cards'),
             'openFull'    => I18N::translate('Full screen'),
             'error'       => I18N::translate('An error occurred.'),
             'potential'   => I18N::translate('Add'),

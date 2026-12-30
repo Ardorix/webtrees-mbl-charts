@@ -204,6 +204,7 @@ The **<img src="images/icons/gear.svg" alt="⚙" width="16" height="16">** butto
 | Research gaps | Colors every card by what's missing; the same as the **Research gaps** button in the toolbar (see [Research gaps](#research-gaps)) |
 | World events | Timeline only: the strip of world events above the lifelines (on by default) |
 | Compact cards | Small cards (on) or detailed cards (off). Switching keeps your zoom, so you really see more or less. |
+| Nicknames on cards | Adds nicknames, in quotes, to the names on the cards (off by default, because a nickname can push other given names off a small card). The profile panel, search and relationship sentences always show them. |
 | Generation labels | The strip naming each row's generation (on by default) |
 | Dark mode | A dark background, for evenings |
 

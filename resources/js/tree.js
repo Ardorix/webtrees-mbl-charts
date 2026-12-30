@@ -214,6 +214,7 @@
         siblings: true,
         spouses: 'all',
         compact: true,
+        nickCards: false,   // nicknames on the cards (they can push other given names off)
         labels: true,
         gaps: false,
         gapOff: [],             // research-gap items not counted (Sources, say)
@@ -572,6 +573,7 @@
           `</div></div>`) +
         `<label class="ftv-check"><input type="checkbox" data-k="gaps"${s.gaps ? ' checked' : ''}><span>${esc(t.gapsView || 'Research gaps')}</span></label>` + this.gapChooser() +
         `<label class="ftv-check"><input type="checkbox" data-k="compact"${s.compact ? ' checked' : ''}><span>${esc(t.compact || 'Compact cards')}</span></label>` +
+        `<label class="ftv-check"><input type="checkbox" data-k="nickCards"${s.nickCards ? ' checked' : ''}><span>${esc(t.nickCards || 'Nicknames on cards')}</span></label>` +
         (this.cfg.embed ? '' : `<label class="ftv-check"><input type="checkbox" data-k="genRail"${s.genRail ? ' checked' : ''}><span>${esc(t.genRail || 'Generation labels')}</span></label>`) +
         `<label class="ftv-check"><input type="checkbox" data-k="dark"${s.dark ? ' checked' : ''}><span>${esc(t.dark || 'Dark mode')}</span></label>`;
       this.bindSettings();
@@ -596,6 +598,7 @@
             this.relayout(this.focus);
             return;
           }
+          if (k === 'nickCards') { this.render(false); return; }
           if (k === 'compact') {
             // Keep the zoom, so smaller or bigger cards really show less or more.
             this.relayout(this.focus);
@@ -1716,10 +1719,16 @@
       this.svg.innerHTML = `<path d="${d}"/>`;
     }
 
+    // The given names on a card: with the nickname only when Preferences says so (it can push
+    // other given names off a small card). The panel, search and sentences always show it.
+    cardGiven(p) {
+      return (this.settings.nickCards && p.givenNick) || p.given;
+    }
+
     signature(n) {
       if (n.type === 'ghost') return 'g' + n.sex + (n.wide ? 'w' : '') + (this.settings.compact === false ? 'D' : '');
       const p = this.people[n.id];
-      return [p.name, p.lifespan, p.photo, p.extra ? p.extra.text : '', n.id === this.focus ? 1 : 0, n.fams, n.spMode || '', this.settings.spouses, n.anc ? 'a' : '', this.settings.gaps ? 'G' + (this.gapsOf(p) || []).join(',') : '', this.selFam.get(n.id) || '', this.selParents.get(n.id) || '', n.wide ? 'w' : '', this.settings.compact === false ? 'D' : 'c'].join('|');
+      return [p.name, p.lifespan, p.photo, p.extra ? p.extra.text : '', n.id === this.focus ? 1 : 0, n.fams, n.spMode || '', this.settings.spouses, n.anc ? 'a' : '', this.settings.gaps ? 'G' + (this.gapsOf(p) || []).join(',') : '', this.selFam.get(n.id) || '', this.selParents.get(n.id) || '', n.wide ? 'w' : '', this.settings.compact === false ? 'D' : 'c', this.settings.nickCards ? 'n' : ''].join('|');
     }
 
     // Photo, silhouette or initials, following the tree's preferences.
@@ -1768,23 +1777,23 @@
       if (n.wide && detailed) {
         c.innerHTML =
           (this.showPhotos ? `<div class="ftv-photo">${this.avatar(p)}</div>` : '') +
-          `<div class="ftv-text"><span class="ftv-fullname">${esc(p.given)} <b>${esc(p.surname)}</b></span>` +
+          `<div class="ftv-text"><span class="ftv-fullname">${esc(this.cardGiven(p))} <b>${esc(p.surname)}</b></span>` +
           (lines.length ? lineHtml(3) : `<span class="ftv-life">${esc(p.lifespan)}</span>`) + `</div>`;
       } else if (n.wide) {
         c.innerHTML =
           (this.showPhotos ? `<div class="ftv-photo">${this.avatar(p)}</div>` : '') +
-          `<div class="ftv-text"><span class="ftv-given">${esc(p.given)}</span><span class="ftv-surname">${esc(p.surname)}</span>` +
+          `<div class="ftv-text"><span class="ftv-given">${esc(this.cardGiven(p))}</span><span class="ftv-surname">${esc(p.surname)}</span>` +
           `<span class="ftv-life">${esc(p.lifespan)}${p.extra ? ' · <span title="' + esc(p.extra.label) + '">' + esc(p.extra.text) + '</span>' : ''}</span></div>`;
       } else if (detailed) {
         c.innerHTML =
           (this.showPhotos ? `<div class="ftv-photo">${this.avatar(p)}</div>` : '') +
-          `<div class="ftv-name"><span class="ftv-given">${esc(p.given)}</span><span class="ftv-surname">${esc(p.surname)}</span></div>` +
+          `<div class="ftv-name"><span class="ftv-given">${esc(this.cardGiven(p))}</span><span class="ftv-surname">${esc(p.surname)}</span></div>` +
           `<div class="ftv-life">${esc(p.lifespan)}</div>` +
           `<div class="ftv-details">${lineHtml(5)}</div>`;
       } else {
         c.innerHTML =
           (this.showPhotos ? `<div class="ftv-photo">${this.avatar(p)}</div>` : '') +
-          `<div class="ftv-name"><span class="ftv-given">${esc(p.given)}</span><span class="ftv-surname">${esc(p.surname)}</span></div>` +
+          `<div class="ftv-name"><span class="ftv-given">${esc(this.cardGiven(p))}</span><span class="ftv-surname">${esc(p.surname)}</span></div>` +
           extra +
           `<div class="ftv-life">${esc(p.lifespan)}</div>`;
       }

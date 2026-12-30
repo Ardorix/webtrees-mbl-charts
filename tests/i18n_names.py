@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Ardorix. SPDX-License-Identifier: GPL-3.0-or-later
 """Text from webtrees reaches the page as plain text: in Dutch, words such as “echt&shy;genoot”
-show without the code (issue #2), and a nickname keeps its quotation marks on the card, in the
-panel, in search and in the relationship sentence (issue #3)."""
+show without the code (issue #2), and a nickname keeps its quotation marks in the panel, in search
+and in the relationship sentence, and on the cards when “Nicknames on cards” is on (issue #3)."""
 import asyncio, json, re, subprocess
 from playwright.async_api import async_playwright
 
@@ -46,9 +46,18 @@ async def main():
             assert '\u00ad' in rel['name'] or 'echtgeno' in rel['name'], rel['name']
             assert '“Gordy”' in rel['sentence'], rel['sentence']
 
-            card = await pg.evaluate("() => document.querySelector('.ftv-card[data-id=\"I3\"]').innerText")
-            print('card:', card.replace('\n', ' / '))
-            assert 'Gordon “Gordy” R' in card, 'the nickname shows in quotes on the card, where the name has it'
+            card = lambda: pg.evaluate("() => document.querySelector('.ftv-card[data-id=\"I3\"]').innerText")
+            off = await card()
+            print('card, default:', off.replace('\n', ' / '))
+            assert 'Gordy' not in off and 'Gordon R' in off, 'by default the card keeps just the given names'
+            await pg.click('.ftv-gear'); await pg.wait_for_timeout(300)
+            await pg.check('.ftv-settings [data-k=nickCards]'); await pg.wait_for_timeout(600)
+            on = await card()
+            print('card, Nicknames on cards:', on.replace('\n', ' / '))
+            assert 'Gordon “Gordy” R' in on, 'with the switch on, the nickname shows in quotes where the name has it'
+            await pg.uncheck('.ftv-settings [data-k=nickCards]'); await pg.wait_for_timeout(600)
+            assert 'Gordy' not in await card()
+            await pg.click('.ftv-gear'); await pg.wait_for_timeout(300)
             assert '“Gordy”' in texts['Search'] or '\\u201cGordy\\u201d' in texts['Search'], 'and in search'
             await pg.click('.ftv-card[data-id="I3"]'); await pg.wait_for_timeout(900)
             panel = await pg.evaluate("() => document.querySelector('.ftv-panel').innerText")
