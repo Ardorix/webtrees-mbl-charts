@@ -10,7 +10,8 @@
 //                                          no partner recorded), or puts her back
 //        php testuser.php hostile on|off — puts markup and quotes into one person's name, occupation and
 //                                           birthplace (I8), or puts the record back
-//        php testuser.php nick on|off — gives Gordon (I3) a nickname in his name ("Gordy"), or takes it away
+//        php testuser.php nick on|givn|off — gives Gordon (I3) a nickname ("Gordy"), entered the textbook way
+//                                    or also typed into Given names, or takes it away
 //        php testuser.php lang CODE — sets the language of the "member" account (en-US, nl, …)
 require __DIR__ . '/testdb.php';
 $d  = mbl_test_db();
@@ -95,10 +96,17 @@ if ($argv[1] === 'nowife') {
     }
 }
 if ($argv[1] === 'nick') {
-    $name = $argv[2] === 'on' ? '1 NAME Gordon "Gordy" R /Halvorsen/' : '1 NAME Gordon R /Halvorsen/';
-    $get  = $d->prepare("select i_gedcom from wt_individuals where i_id='I3' and i_file=?");
+    // on:   the textbook form: quotes in the name, given names clean, Nickname field
+    // givn: the quotes typed into Given names too
+    // off:  no nickname
+    $name = [
+        'on'   => "1 NAME Gordon \"Gordy\" R /Halvorsen/\n2 GIVN Gordon R\n2 SURN Halvorsen\n2 NICK Gordy",
+        'givn' => "1 NAME Gordon \"Gordy\" R /Halvorsen/\n2 GIVN Gordon \"Gordy\" R\n2 SURN Halvorsen\n2 NICK Gordy",
+        'off'  => '1 NAME Gordon R /Halvorsen/',
+    ][$argv[2]];
+    $get = $d->prepare("select i_gedcom from wt_individuals where i_id='I3' and i_file=?");
     $get->execute([$id]);
-    $g = preg_replace('/^1 NAME .*$/m', $name, $get->fetchColumn(), 1);
+    $g = preg_replace('/^1 NAME .*(\n[2-9] .*)*$/m', $name, $get->fetchColumn(), 1);
     $d->prepare("update wt_individuals set i_gedcom=? where i_id='I3' and i_file=?")->execute([$g, $id]);
     echo "nickname {$argv[2]}\n";
 }

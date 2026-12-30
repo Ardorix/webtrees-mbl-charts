@@ -5,7 +5,7 @@ All releases of MBL Charts (called MBL Extensions before 0.13.0). Versions befor
 ## 0.23.1
 
 - **Words from webtrees' translations show properly.** In Dutch, for example, “echtgenoot” showed as `echt&shy;genoot` (#2).
-- **Nicknames show in quotation marks**, as webtrees shows them, in the profile panel, in search and in relationship sentences. A new Preferences switch, **Nicknames on cards**, adds them to the cards too; it's off by default, because a nickname can push other given names off a small card (#3).
+- **Nicknames show in quotation marks, as in webtrees** (Edward “Eddie” Jones), on the cards, in the profile panel, in search and in relationship sentences. Before, the quotes were lost and a nickname looked like another given name (#3).
 - **MBL Charts has its own picture in the Charts menu**, a small version of its tree, instead of sharing the Interactive tree's.
 - **Each marriage's children chip now works on its own.** For a person shown with two or more spouses, tapping one marriage's chip used to show or hide the children of every marriage at once. Now it shows or hides only that marriage's children.
 - **Lines to children no longer run into each other.** When a person has big families from two or more marriages, each marriage's line to its children now runs at its own height, in the order that keeps one family's lines from crossing the other's. Before, the lines ran almost on top of each other and were hard to tell apart.
