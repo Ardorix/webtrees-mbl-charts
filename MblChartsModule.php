@@ -66,7 +66,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
     use ModuleChartTrait;
     use ModuleTabTrait;
 
-    public const VERSION = '0.23.0-rc11';
+    public const VERSION = '0.23.0-rc12';
 
     // Names people see. “MBL” are the initials of the author’s father, in whose memory this is made.
     private const BRAND      = 'MBL Charts';
@@ -1116,6 +1116,8 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             'findMe'      => I18N::translate('Find me (%s)', '%s'),
             /* I18N: %s is a person’s name */
             'findStart'   => I18N::translate('Find the tree’s starting person (%s)', '%s'),
+            'finding'     => I18N::translate('Finding…'),
+            'stillWorking' => I18N::translate('Still working. Your server is taking a while…'),
             'showOtherChild'    => I18N::translate('Show the other child'),
             /* I18N: %s is a number */
             'showOtherChildren' => I18N::translate('Show the other %s children', '%s'),

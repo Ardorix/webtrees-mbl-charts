@@ -293,7 +293,7 @@
       this.homeId = this.cfg.me || this.cfg.start || '';
       if (!this.cfg.embed && this.homeId) {
         this.meBtn = el('button', 'ftv-me', { type: 'button' });
-        this.meBtn.addEventListener('click', () => { this.closeSearch(); this.findMe(); });
+        this.meBtn.addEventListener('click', () => { this.closeSearch(); this.working(this.meBtn, () => this.findMe()); });
         bar.append(this.meBtn);
         this.updateMe();
       }
@@ -692,11 +692,34 @@
     }
 
     busy(on) { this.spinner.classList.toggle('on', on); }
-    say(msg) {
+    say(msg, ms = 2600) {
       this.toast.textContent = msg;
       this.toast.classList.add('on');
       clearTimeout(this._toast);
-      this._toast = setTimeout(() => this.toast.classList.remove('on'), 2600);
+      this._toast = setTimeout(() => this.toast.classList.remove('on'), ms);
+    }
+
+    // Me / Start and Show on tree can need several trips to the server. The button shows
+    // “Finding…” at once, so the press visibly registered; after 3 seconds a note explains
+    // the wait; and pressing again meanwhile does nothing, rather than starting over.
+    async working(btn, fn) {
+      if (this._working) return;
+      this._working = true;
+      const t = this.t, label = btn && btn.querySelector('.ftv-me-label, .ftv-linkbtn-text');
+      const was = label ? label.textContent : '';
+      if (btn) { btn.classList.add('ftv-working'); btn.setAttribute('aria-busy', 'true'); }
+      if (label) label.textContent = t.finding || 'Finding…';
+      const slowMsg = t.stillWorking || 'Still working. Your server is taking a while…';
+      const slow = setTimeout(() => this.say(slowMsg, 60000), 3000);
+      try {
+        await fn();
+      } finally {
+        clearTimeout(slow);
+        if (this.toast.textContent === slowMsg) { clearTimeout(this._toast); this.toast.classList.remove('on'); }
+        if (label) label.textContent = was;
+        if (btn) { btn.classList.remove('ftv-working'); btn.removeAttribute('aria-busy'); }
+        this._working = false;
+      }
     }
 
     // ------------------------------------------------------------ data
@@ -2971,7 +2994,7 @@
           (d.relToMe != null ? `<div class="ftv-panel-rel"><span class="ftv-panel-label">${esc(t.relToMe || 'Relationship to me')}</span>` +
             (d.relToMe
               ? `<b>${esc(d.relToMe)}</b>` + (d.relSide ? `<small>${esc(d.relSide)}</small>` : '') +
-                (this.cfg.me && this.cfg.me !== d.id ? `<button type="button" class="ftv-linkbtn" data-relme="1">${ICON.relate}${esc(t.showOnTree || 'Show on tree')}</button>` : '')
+                (this.cfg.me && this.cfg.me !== d.id ? `<button type="button" class="ftv-linkbtn" data-relme="1">${ICON.relate}<span class="ftv-linkbtn-text">${esc(t.showOnTree || 'Show on tree')}</span></button>` : '')
               : `<small>${esc(t.notRelated || 'No relationship found')}</small>`) +
             `</div>` : '') +
           `</div></header>` +
@@ -2998,7 +3021,7 @@
       if (rm) rm.addEventListener('click', () => {
         if (window.innerWidth < 760) this.closePanel();
         if (this.isTimeline()) this.setView('tree');   // “Show on tree” always shows it on the tree
-        this.relate(this.cfg.me, d.id);
+        this.working(rm, () => this.relate(this.cfg.me, d.id));
       });
       this.panel.querySelectorAll('.ftv-rel').forEach((b) => b.addEventListener('click', () => {
         const id = b.dataset.id;

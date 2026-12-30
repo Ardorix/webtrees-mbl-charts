@@ -7,6 +7,7 @@ All releases of MBL Charts (called MBL Extensions before 0.13.0). Versions befor
 - **Tested with webtrees 2.2.8**, the latest release, as well as 2.2.6, on both MySQL/MariaDB and SQLite, and with all six built-in themes in light and dark.
 - **Easier to read.** Gray text (places, occupations, labels) is now dark enough to meet the WCAG AA contrast standard on every theme, as are the children and research-gap chips, the **Me** tag, the timeline's year labels and the center person's name on the timeline.
 - The profile panel, when closed, can no longer be reached with the Tab key or read out by screen readers.
+- **Me / Start and Show on tree show they're working.** The button changes to **Finding…** with a spinning ring the moment you press it. If the server takes more than 3 seconds, a note says it's still working. Pressing again in the meantime no longer starts a second search. Before, on a slow server, nothing seemed to happen for many seconds.
 - The loading spinner now stops once it fades out. Before, it kept spinning invisibly, a small but needless drain on phone batteries.
 - The README now has screenshots (of an invented test family), upgrade steps, and more known limitations.
 - For developers: the privacy audit now gets past webtrees 2.2.8's new first-visit *Cookie check* page, and fails rather than passing silently if that page ever stands in for real data. The test helpers work with MySQL/MariaDB as well as SQLite.
