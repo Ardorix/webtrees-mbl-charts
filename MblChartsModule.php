@@ -1254,6 +1254,8 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             'tlGreatGrandparents' => I18N::translate('Great-grandparents'),
             'tlGrandchildren' => I18N::translate('Grandchildren'),
             'tlGreatGrandchildren' => I18N::translate('Great-grandchildren'),
+            'tlGreatN'  => I18N::translate('%s× great-grandparents', '%s'),
+            'tlGreatNc' => I18N::translate('%s× great-grandchildren', '%s'),
             'tlNoDates'   => I18N::translate('Dates not known'),
             'gapsNone'    => I18N::translate('Nothing missing'),
             'gapBirthDate'  => I18N::translate('Birth date'),
