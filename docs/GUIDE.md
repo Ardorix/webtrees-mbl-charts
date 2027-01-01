@@ -162,7 +162,7 @@ Turn on **Research gaps** with the <img src="images/icons/gaps.svg" alt="🔎" w
 | Amber | 1–2 things missing |
 | Red | 3 or more things missing |
 
-The number in the dot is how many items are missing (✓ when nothing is). Hover over it (or open the person's profile) to see which. It checks for:
+The same three colors appear as small cards beside **Research gaps** in Preferences, as a reminder. The number in the dot is how many items are missing (✓ when nothing is). Hover over it (or open the person's profile) to see which. It checks for:
 
 - birth date (christening or baptism dates count)
 - birth place
@@ -200,8 +200,8 @@ The **<img src="images/icons/gear.svg" alt="⚙" width="16" height="16">** butto
 | Ancestors | How many generations up (1–8) |
 | Descendants | How many generations down (0–5) |
 | Siblings | Show the center person's brothers and sisters when you center on someone. The people button beside the center person shows or hides them for that person either way. |
-| Spouses | **Shown** or **Hidden**: the same as the **Spouses** switch in the toolbar. Shown is every marriage; Hidden is the family line of the center person only (relatives by birth or adoption, no one who married in). Changing it clears any choices made with the card buttons. |
-| Research gaps | Colors every card by what's missing; the same as the **Research gaps** button in the toolbar (see [Research gaps](#research-gaps)) |
+| Spouses | The same as the **Spouses** switch in the toolbar. Ticked shows every marriage; unticked shows the family line of the center person only (relatives by birth or adoption, no one who married in). Changing it clears any choices made with the card buttons. |
+| Research gaps | Colors every card by what's missing; the same as the **Research gaps** button in the toolbar (see [Research gaps](#research-gaps)). The three small cards beside it are a reminder of what the colors mean: hover over one, or tap it on a phone. |
 | World events | Timeline only: the strip of world events above the lifelines (on by default) |
 | Compact cards | Small cards (on) or detailed cards (off). Switching keeps your zoom, so you really see more or less. |
 | Generation labels | The strip naming each row's generation (on by default) |

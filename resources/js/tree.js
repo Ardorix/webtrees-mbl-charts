@@ -548,7 +548,7 @@
           `<label><span>${esc(t.descendants || 'Descendants')}</span><select data-k="down">${range(0, 5, s.down)}</select></label>` +
           `<label class="ftv-check"><input type="checkbox" data-k="siblings"${s.siblings ? ' checked' : ''}><span>${esc(t.siblings || 'Siblings')}</span></label>` +
           `<label class="ftv-check"><input type="checkbox" data-k="events"${s.events ? ' checked' : ''}><span>${esc(t.worldEvents || 'World events')}</span></label>` +
-          `<label class="ftv-check"><input type="checkbox" data-k="gaps"${s.gaps ? ' checked' : ''}><span>${esc(t.gapsView || 'Research gaps')}</span></label>` + this.gapChooser() +
+          `<label class="ftv-check"><input type="checkbox" data-k="gaps"${s.gaps ? ' checked' : ''}><span>${esc(t.gapsView || 'Research gaps')}</span>${this.gapSwatches()}</label>` + this.gapChooser() +
           `<label class="ftv-check"><input type="checkbox" data-k="dark"${s.dark ? ' checked' : ''}><span>${esc(t.dark || 'Dark mode')}</span></label>`;
         this.bindSettings();
         return;
@@ -567,10 +567,8 @@
         (ped ? '' :
           `<label><span>${esc(t.descendants || 'Descendants')}</span><select data-k="down">${range(0, 5, s.down)}</select></label>` +
           `<label class="ftv-check"><input type="checkbox" data-k="siblings"${s.siblings ? ' checked' : ''}><span>${esc(t.siblings || 'Siblings')}</span></label>` +
-          `<div class="ftv-setrow"><span>${esc(t.spouses || 'Spouses')}</span><div class="ftv-toolmenu-seg ftv-set-sp" role="group" aria-label="${esc(t.spouses || 'Spouses')}">` +
-            [['none', t.spNone || 'Hidden'], ['all', t.spShown || 'Shown']].map(([v, l]) => `<button type="button" data-sp="${v}" aria-pressed="${s.spouses === v}"${s.spouses === v ? ' class="on"' : ''}>${esc(l)}</button>`).join('') +
-          `</div></div>`) +
-        `<label class="ftv-check"><input type="checkbox" data-k="gaps"${s.gaps ? ' checked' : ''}><span>${esc(t.gapsView || 'Research gaps')}</span></label>` + this.gapChooser() +
+          `<label class="ftv-check"><input type="checkbox" data-spc${s.spouses !== 'none' ? ' checked' : ''}><span>${esc(t.spouses || 'Spouses')}</span></label>`) +
+        `<label class="ftv-check"><input type="checkbox" data-k="gaps"${s.gaps ? ' checked' : ''}><span>${esc(t.gapsView || 'Research gaps')}</span>${this.gapSwatches()}</label>` + this.gapChooser() +
         `<label class="ftv-check"><input type="checkbox" data-k="compact"${s.compact ? ' checked' : ''}><span>${esc(t.compact || 'Compact cards')}</span></label>` +
         (this.cfg.embed ? '' : `<label class="ftv-check"><input type="checkbox" data-k="genRail"${s.genRail ? ' checked' : ''}><span>${esc(t.genRail || 'Generation labels')}</span></label>`) +
         `<label class="ftv-check"><input type="checkbox" data-k="dark"${s.dark ? ' checked' : ''}><span>${esc(t.dark || 'Dark mode')}</span></label>`;
@@ -578,7 +576,9 @@
     }
 
     bindSettings() {
-      this.settingsBox.querySelectorAll('[data-sp]').forEach((b) => b.addEventListener('click', () => this.setSpouses(b.dataset.sp)));
+      this.settingsBox.querySelectorAll('[data-spc]').forEach((b) => b.addEventListener('change', () => this.setSpouses(b.checked ? 'all' : 'none')));
+      // The color key beside Research gaps: hover for the meaning, or tap it on a phone.
+      this.settingsBox.querySelectorAll('.ftv-gapkey i').forEach((k) => k.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); this.say(k.title); }));
       this.settingsBox.querySelectorAll('[data-gap]').forEach((b) => b.addEventListener('click', () => this.setGapItems(b.dataset.gap)));
       this.settingsBox.querySelectorAll('[data-k]').forEach((input) => {
         input.addEventListener('change', () => {
@@ -1961,6 +1961,16 @@
     }
 
     // ------------------------------------------------------------ research gaps
+    // Three mini cards that show what the Research gaps colors mean.
+    gapSwatches() {
+      const t = this.t;
+      return '<span class="ftv-gapkey">' + [
+        ['g0', '✓', t.gapsNone || 'Nothing missing'],
+        ['g1', '1–2', t.gapsFew || '1 or 2 missing'],
+        ['g2', '3+', t.gapsMany || '3 or more missing'],
+      ].map(([c, b, tip]) => `<i class="ftv-${c}" title="${esc(tip)}" aria-label="${esc(tip)}" role="img"><b>${b}</b></i>`).join('') + '</span>';
+    }
+
     toggleGaps() {
       this.settings.gaps = !this.settings.gaps;
       this.saveSettings();

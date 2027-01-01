@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Ardorix. SPDX-License-Identifier: GPL-3.0-or-later
-"""Spouses switch, the Hidden | Shown buttons in the settings, the same switch in the phone menu, and the show-another-generation pills."""
+"""Spouses switch, the Spouses checkbox in Preferences, the same switch in the phone menu, and the show-another-generation pills."""
 import asyncio
 from playwright.async_api import async_playwright
 import asyncio
@@ -25,8 +25,8 @@ async def main():
         await pg.click('.ftv-spswitch'); await pg.wait_for_timeout(1000); print('off',await pg.evaluate(SP))
         await (await pg.query_selector('.ftv-bar')).screenshot(path='/tmp/sw-off.png')
         await pg.click('.ftv-spswitch'); await pg.wait_for_timeout(1000); print('on',await pg.evaluate(SP))
-        await pg.click('.ftv-gear'); await pg.wait_for_timeout(300); await pg.click('.ftv-settings [data-sp=none]'); await pg.wait_for_timeout(1000); print('gear hidden',await pg.evaluate(SP))
-        await pg.wait_for_timeout(600); print('gear still open:', await pg.is_visible('.ftv-settings')); await (await pg.query_selector('.ftv-settings')).screenshot(path='/tmp/sw-gear.png'); await pg.click('.ftv-settings [data-sp=all]'); await pg.wait_for_timeout(1000); print('gear one',await pg.evaluate(SP))
+        await pg.click('.ftv-gear'); await pg.wait_for_timeout(300); await pg.click('.ftv-settings [data-spc]'); await pg.wait_for_timeout(1000); print('gear hidden',await pg.evaluate(SP))
+        await pg.wait_for_timeout(600); print('gear still open:', await pg.is_visible('.ftv-settings')); await (await pg.query_selector('.ftv-settings')).screenshot(path='/tmp/sw-gear.png'); await pg.click('.ftv-settings [data-spc]'); await pg.wait_for_timeout(1000); print('gear one',await pg.evaluate(SP))
         await pg.click('.ftv-spswitch'); await pg.click('.ftv-spswitch'); await pg.wait_for_timeout(1000); print('off/on',await pg.evaluate(SP))
         for w in [761,900]:
           await pg.set_viewport_size({'width':w,'height':800}); await pg.wait_for_timeout(600)

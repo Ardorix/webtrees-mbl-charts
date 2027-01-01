@@ -224,7 +224,6 @@
   gap: 10px;
 }
 .ftv-settings[hidden] { display: none; }
-.ftv-settings .ftv-setrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; }
 .ftv-settings label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; }
 .ftv-settings select {
   padding: 4px 8px;
@@ -234,6 +233,13 @@
   color: var(--ftv-text);
 }
 .ftv-settings .ftv-check { justify-content: flex-start; cursor: pointer; }
+.ftv-gapkey { display: inline-flex; gap: 5px; margin-left: auto; }
+.ftv-gapkey i { position: relative; width: 20px; height: 22px; border-radius: 4px; cursor: help; }
+.ftv-gapkey i.ftv-g0 { background: linear-gradient(color-mix(in srgb, var(--ftv-g0) 38%, transparent), transparent 85%), var(--ftv-card); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ftv-g0) 65%, transparent); }
+.ftv-gapkey i.ftv-g1 { background: linear-gradient(color-mix(in srgb, var(--ftv-g1) 28%, transparent), transparent 85%), var(--ftv-card); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ftv-g1) 65%, transparent); }
+.ftv-gapkey i.ftv-g2 { background: linear-gradient(color-mix(in srgb, var(--ftv-g2) 26%, transparent), transparent 85%), var(--ftv-card); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ftv-g2) 65%, transparent); }
+.ftv-gapkey b { position: absolute; left: 50%; top: 3px; transform: translateX(-50%); min-width: 12px; height: 12px; padding: 0 2px; border-radius: 6px; color: #fff; font-size: 8px; font-weight: 700; line-height: 12px; text-align: center; white-space: nowrap; }
+.ftv-gapkey .ftv-g0 b { background: var(--ftv-g0); } .ftv-gapkey .ftv-g1 b { background: var(--ftv-g1); } .ftv-gapkey .ftv-g2 b { background: var(--ftv-g2); }
 .ftv-settings input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--ftv-accent); }
 
 /* --------------------------------------------------------------- viewport */
@@ -792,9 +798,6 @@
 .ftv-narrow .ftv-spswitch { display: none; }
 /* The phone menu's Spouses row: the toolbar's switch, in the place of an icon. */
 .ftv-toolmenu-sp .ftv-sw { flex-basis: 30px; margin: 0 -5px; }
-.ftv-toolmenu-seg { display: flex; flex: 0 0 auto; margin-left: auto; border: 1px solid var(--ftv-line, rgba(0,0,0,.15)); border-radius: 13px; overflow: hidden; }
-.ftv-toolmenu-seg button { white-space: nowrap; border: 0; background: transparent; color: var(--ftv-muted); font: inherit; font-size: 12px; padding: 4px 9px; cursor: pointer; }
-.ftv-toolmenu-seg button.on { background: var(--ftv-accent); color: #fff; }
 
 /* --------------------------------------------------------------- timeline */
 .ftv-tl { display: none; position: relative; flex: 1; min-height: 0; }
@@ -1174,6 +1177,8 @@
 [dir] .ftv-btn { border-radius: 50%; }
 [dir] .ftv-settings { border-radius: 14px; }
 [dir] .ftv-settings select { border-radius: 8px; }
+[dir] .ftv-gapkey i { border-radius: 4px; }
+[dir] .ftv-gapkey b { border-radius: 6px; }
 [dir] .ftv-card { border-radius: var(--ftv-radius); }
 [dir] .ftv-card.ftv-focus::after { border-radius: inherit; }
 [dir] .ftv-photo { border-radius: 50%; }
@@ -1205,7 +1210,6 @@
 [dir] .ftv-spswitch { border-radius: 16px; }
 [dir] .ftv-sw { border-radius: 9px; }
 [dir] .ftv-sw::after { border-radius: 50%; }
-[dir] .ftv-toolmenu-seg { border-radius: 13px; }
 [dir] .ftv-tl-tick { border-radius: 1px; }
 [dir] .ftv-tl-dot { border-radius: 50%; }
 [dir] .ftv-tl-gap { border-radius: 9px; }

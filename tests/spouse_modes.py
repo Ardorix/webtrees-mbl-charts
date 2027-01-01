@@ -34,7 +34,7 @@ async def main():
         print('migrated old setting ->', await pg.evaluate("() => document.getElementById('ftv')._ftv.settings.spouses"), await pg.evaluate(STATE))
         await pg.click('.ftv-tools .ftv-gear')
         for mode in ['none', 'all', 'none']:
-            await pg.evaluate(f"() => document.querySelector('[data-sp={mode}]').click()")
+            await pg.evaluate(f"() => (()=>{{const c=document.querySelector('[data-spc]'); if(c.checked!==({mode!r}==='all')) c.click();}})()")
             await pg.wait_for_timeout(900)
             print(mode, await pg.evaluate(STATE))
         await pg.mouse.click(5, 850)

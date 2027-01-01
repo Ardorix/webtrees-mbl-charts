@@ -2,6 +2,11 @@
 
 All releases of MBL Charts (called MBL Extensions before 0.13.0). Versions before 1.0.0 are pre-releases.
 
+## 0.23.2
+
+- **Spouses is a checkbox in Preferences**, like Siblings and the other options, instead of Hidden and Shown buttons. The toolbar keeps its Spouses switch; both stay in step.
+- **A color key beside Research gaps in Preferences:** three small cards (✓, 1–2 and 3+) in the green, gold and red the cards use. Hover over one, or tap it on a phone, to see what it means.
+
 ## 0.23.1
 
 - **Words from webtrees' translations show properly.** In Dutch, for example, “echtgenoot” showed as `echt&shy;genoot` (#2).

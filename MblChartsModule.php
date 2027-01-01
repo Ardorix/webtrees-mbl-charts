@@ -69,7 +69,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
     use ModuleTabTrait;
     use ModuleGlobalTrait;
 
-    public const VERSION = '0.23.1';
+    public const VERSION = '0.23.2-rc.1';
 
     // Names people see. “MBL” are the initials of the author’s father, in whose memory this is made.
     private const BRAND      = 'MBL Charts';
@@ -1190,8 +1190,6 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             'oneSpouse'   => I18N::translate('Show one spouse'),
             'spAll'       => I18N::translate('All'),
             'spOne'       => I18N::translate('One each'),
-            'spShown'     => I18N::translate('Shown'),
-            'spNone'      => I18N::translate('Hidden'),
             'showSpouse'  => I18N::translate('Show spouse'),
             'hideSpouses' => I18N::translate('Hide spouses'),
             'relToMe'     => I18N::translate('Relationship to me'),
@@ -1256,6 +1254,8 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
             'tlGreatGrandchildren' => I18N::translate('Great-grandchildren'),
             'tlNoDates'   => I18N::translate('Dates not known'),
             'gapsNone'    => I18N::translate('Nothing missing'),
+            'gapsFew'     => I18N::translate('1 or 2 missing'),
+            'gapsMany'    => I18N::translate('3 or more missing'),
             'gapBirthDate'  => I18N::translate('Birth date'),
             'gapBirthPlace' => I18N::translate('Birth place'),
             'gapDeathDate'  => I18N::translate('Death date'),
