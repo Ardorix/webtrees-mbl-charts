@@ -69,7 +69,7 @@ class MblChartsModule extends AbstractModule implements ModuleCustomInterface, M
     use ModuleTabTrait;
     use ModuleGlobalTrait;
 
-    public const VERSION = '0.23.2-rc.1';
+    public const VERSION = '0.23.2';
 
     // Names people see. “MBL” are the initials of the author’s father, in whose memory this is made.
     private const BRAND      = 'MBL Charts';
